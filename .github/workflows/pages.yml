@@ -24,8 +24,13 @@ jobs:
           FIREBASE_CONFIG: ${{ vars.FIREBASE_CONFIG }}
           ADMIN_PHONES: ${{ vars.ADMIN_PHONES }}
       - uses: actions/configure-pages@v5
+      - name: Préparer uniquement les fichiers publics
+        run: |
+          mkdir -p _site/assets
+          cp index.html manifest.webmanifest _site/
+          cp assets/siir-* _site/assets/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
