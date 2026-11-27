@@ -398,6 +398,36 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance
 .req.still{animation:none}
 .counter{display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(0,0,0,.18);border:1px dashed var(--line2);margin-top:12px}
 
+.avatar.pic{background:var(--panel2)!important;padding:0}
+.avatar.pic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.avatar.lg{width:64px;height:64px;border-radius:20px;font-size:20px}
+.phpick{position:relative;cursor:pointer;display:inline-grid;place-items:center}
+.phpick input{display:none}
+.phpick .cam{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#03130C;border:2px solid var(--panel)}
+.phpick .cam .ic{width:14px;height:14px}
+.cancel-top{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;background:rgba(200,33,63,.85);color:#fff;font-weight:800;font-size:14px}
+.verif{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;font-weight:600}
+.verif .ic{color:var(--blue)}
+.offer2{display:grid;gap:10px;padding:14px;border-radius:20px;background:var(--panel2);border:1px solid var(--line2)}
+.offer2.new{animation:reqIn .4s cubic-bezier(.2,.8,.2,1) both}
+.offer2 .o-h{display:flex;align-items:baseline;gap:12px}
+.offer2 .o-price{font-family:var(--f-display);font-size:26px;font-weight:700;letter-spacing:-.02em}
+.offer2 .o-eta{font-family:var(--f-display);font-size:20px;font-weight:700;color:var(--muted)}
+.o-badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;font-size:12.5px;font-weight:800;background:rgba(46,229,157,.16);color:var(--green-hi)}
+.o-badge.up{background:rgba(244,183,64,.16);color:var(--amber)}
+.offer2 .o-d{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.offer2 .o-d b{font-size:15px}
+.offer2 .o-d small{display:block;color:var(--muted);font-size:13px}
+.offer2 .o-a{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.o-acc{position:relative;overflow:hidden;border-radius:14px;padding:13px;font-weight:800;font-size:15px;color:#03130C;background:rgba(46,229,157,.45)}
+.o-acc i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--green-hi),#7DFFC8);transition:width .5s linear}
+.o-acc span{position:relative}
+.qchips{display:grid;grid-template-columns:1fr 1fr 64px;gap:8px}
+.qchip{padding:13px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);font-family:var(--f-display);font-size:17px;font-weight:700}
+.qchip:disabled{opacity:.35}
+.riderhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:12px}
+.riderhead b{display:block;font-size:15px}
+
 /* ---------- Authentification ---------- */
 .auth{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:radial-gradient(90% 60% at 80% 0%,rgba(20,168,112,.18),transparent 60%),radial-gradient(70% 50% at 0% 100%,rgba(200,33,63,.16),transparent 60%),var(--bg);overflow:auto}
 .auth-in{flex:1;display:flex;flex-direction:column;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
@@ -544,7 +574,9 @@ const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+'
 const dfmt=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})+' · '+hhmm(t)};
 const initials=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
-const avatar=(n,cls='',rt)=>{const h=hue(n);const bg=h%2?`linear-gradient(135deg,#B81D3A,#5E0F1F)`:`linear-gradient(135deg,#14A870,#0A5A3D)`;return `<span class="avatar ${cls}" style="background:${bg}">${esc(initials(n))}${rt?`<span class="rt">★ ${rt}</span>`:''}</span>`};
+const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function photoOf(n){try{if(!db||!n)return null;const a=(db.accounts||[]).find(x=>(x.first+' '+x.last).trim()===n);if(a&&a.photo)return a.photo;const d=(db.drivers||[]).find(x=>x.n===n);return (d&&d.photo)||null}catch(e){return null}}
+const avatar=(n,cls='',rt,ph)=>{ph=ph||photoOf(n);if(ph&&PHOTO_RE.test(ph))return `<span class="avatar pic ${cls}"><img src="${ph}" alt="">${rt?`<span class="rt">★ ${rt}</span>`:''}</span>`;const h=hue(n);const bg=h%2?`linear-gradient(135deg,#B81D3A,#5E0F1F)`:`linear-gradient(135deg,#14A870,#0A5A3D)`;return `<span class="avatar ${cls}" style="background:${bg}">${esc(initials(n))}${rt?`<span class="rt">★ ${rt}</span>`:''}</span>`};
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 /* ---------- Icons ---------- */
@@ -746,6 +778,7 @@ let MYD='d1';
 const DEFPREFS={auto:false,dest:false,sim:true,sounds:true,bonusGoal:25,bonusDone:0};
 const driverIdFor=acc=>!FBMODE&&acc.phone==='612345678'?'d1':'u'+acc.phone;
 function ensureDriverFor(acc){
+  if(acc.photo)setTimeout(()=>{const m=meD();if(m&&m.photo!==acc.photo)mutate(d=>{const x=d.drivers.find(y=>y.id===MYD);if(x)x.photo=acc.photo})},0);
   MYD=driverIdFor(acc);
   mutate(d=>{let rec=d.drivers.find(x=>x.id===MYD);let ch=false;
     if(!rec){const c=PLACES[0];rec={id:MYD,owner:acc.phone,n:fullName(acc),phone:fmtPhone(acc.phone),status:'none',sub:{status:'none'},car:'',plate:['','',''],cats:['eco'],rating:0,trips:0,earnToday:0,online:false,x:c.x+(Math.random()-.5)*60,y:c.y+20,docs:{cin:'missing',permis:'missing',carte:'missing',assurance:'missing',vtc:'missing',casier:'missing'}};d.drivers.push(rec);ch=true}
@@ -1108,7 +1141,7 @@ function renderAuth(){
   }else if(AU.step==='profile'){
     h=`<div class="auth-top"><span style="width:44px"></span><span class="eyebrow">Inscription · 3/3</span><span style="width:44px"></span></div>
     <h1>Faisons connaissance</h1><p class="sub">Votre prénom est visible par le chauffeur pendant la course.</p>
-    <form id="au-prof-f" class="stack"><div class="field"><label for="au-first">Prénom</label><input class="input" id="au-first" autocomplete="given-name" value="${esc(AU.first)}" required></div>
+    <form id="au-prof-f" class="stack"><div style="display:grid;justify-items:center;gap:6px"><label class="phpick">${AU.photo?avatar('Photo','lg',null,AU.photo):`<span class="avatar lg" style="background:var(--panel2);color:var(--muted)">${ic('user','lg')}</span>`}<span class="cam">${ic('plus','sm')}</span><input type="file" accept="image/*" data-photo="signup" aria-label="Ajouter une photo de profil"></label><small class="muted">${AU.photo?'Photo ajoutée':'Ajouter une photo (facultatif)'}</small></div><div class="field"><label for="au-first">Prénom</label><input class="input" id="au-first" autocomplete="given-name" value="${esc(AU.first)}" required></div>
     <div class="field"><label for="au-last">Nom</label><input class="input" id="au-last" autocomplete="family-name" value="${esc(AU.last)}" required></div>
     <div class="field"><label for="au-email">E-mail (facultatif, pour les reçus)</label><input class="input" id="au-email" type="email" autocomplete="email" value="${esc(AU.email)}"></div>
     ${AU.err?`<div class="err">${AU.err}</div>`:''}<button class="btn primary block">Créer mon compte</button></form>`;
@@ -1150,16 +1183,30 @@ function auCreate(){
   AU.first=$('#au-first',host).value.trim();AU.last=$('#au-last',host).value.trim();AU.email=$('#au-email',host).value.trim();
   if(AU.first.length<2||AU.last.length<2){AU.err='Indiquez votre prénom et votre nom.';return renderAuth()}
   if(AU.email&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(AU.email)){AU.err='Adresse e-mail invalide.';return renderAuth()}
-  const nu={phone:AU.phone,first:AU.first,last:AU.last,email:AU.email};
+  const nu={phone:AU.phone,first:AU.first,last:AU.last,email:AU.email,photo:AU.photo||null};
   mutate(d=>{if(d.accounts.some(a=>a.phone===nu.phone))return;d.accounts.push({...nu,createdAt:Date.now(),driver:null});d.riders.unshift({n:nu.first+' '+nu.last,phone:fmtPhone(nu.phone),trips:0,rating:5,status:'active',since:new Date().toISOString().slice(0,7)})});
   auFinish(AU.phone,true);
 }
 function mutateLater(entry){setTimeout(()=>{if(FBMODE&&!FB.auth.currentUser)return;mutate(d=>{d.smsLog=d.smsLog||[];d.smsLog.unshift({...entry,t:Date.now()});d.smsLog=d.smsLog.slice(0,50)})},0)}
 function auFinish(phone,isNew){
   setSession({phone,at:Date.now()});db=load();const a=curAccount();
-  Object.assign(AU,{step:'done',phone:'',code:'',first:'',last:'',email:'',cgu:false,err:''});clearInterval(auTimer);
+  Object.assign(AU,{step:'done',phone:'',code:'',first:'',last:'',email:'',cgu:false,err:'',photo:null});clearInterval(auTimer);
   route(true);setTimeout(()=>toast(isNew?`Bienvenue sur SIIR!, ${a.first} !`:`Content de vous revoir, ${a.first}`,'', 'user'),300);
 }
+function readPhoto(file,cb){
+  if(!file||!/^image\//.test(file.type)){toast('Choisissez une image (JPG ou PNG)','r');return}
+  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const S=192,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);cb(c.toDataURL('image/jpeg',.82))};im.onerror=()=>toast('Image illisible','r');im.src=fr.result};fr.readAsDataURL(file);
+}
+function setAccountPhoto(url){const s=getSession();if(!s)return;mutate(d=>{const a=d.accounts.find(x=>x.phone===s.phone);if(a)a.photo=url;d.drivers.filter(x=>x.owner===s.phone).forEach(x=>x.photo=url)})}
+const photoPicker=(name,kind,cls='lg')=>`<label class="phpick" title="Changer la photo">${avatar(name,cls)}<span class="cam">${ic('user','sm')}</span><input type="file" accept="image/*" data-photo="${kind}" aria-label="Choisir une photo de profil"></label>`;
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('input[data-photo]'))return;const f=t.files&&t.files[0];if(!f)return;const k=t.dataset.photo;
+  readPhoto(f,url=>{
+    if(k==='signup'){AU.photo=url;renderAuth();return}
+    if(k==='driver'){D.regPhoto=url;const pv=$('#reg-photo',host);if(pv)pv.innerHTML=avatar('Photo','lg',null,url);return}
+    setAccountPhoto(url);toast('Photo de profil mise à jour','', 'user');
+    if(mode==='passager'){riderDrawer();const ph=$('#pagehost .page-h h2',host);if(ph&&ph.textContent==='Paramètres')riderPage('parametres');renderRider(true)}
+    else if(mode==='chauffeur'){driverDrawer();renderDriver()}
+  })});
 function confirmLogout(){openModal(`<h3>Se déconnecter ?</h3><p class="muted" style="margin:0">Vous devrez saisir un code reçu par SMS pour vous reconnecter.</p><div class="row"><button class="btn ghost" style="flex:1" data-act="r-x">Annuler</button><button class="btn red" style="flex:1" data-act="au-logout">Se déconnecter</button></div>`)}
 Object.assign(ACTS,{
  'au-start'(el){AU.flow=el.dataset.f;AU.busy=false;AU.step='phone';AU.err='';renderAuth()},
@@ -1173,7 +1220,7 @@ Object.assign(ACTS,{
 /* =========================================================
    PASSAGER
    ========================================================= */
-const R={screen:'home',pickup:'maarif',dest:null,stop:null,showStop:false,field:'dest',q:'',cat:'eco',pay:'cash',promo:null,schedule:null,svc:'ride',rate:0,tip:0,tags:[],sig:'',rental:null,carSel:null,lastChatN:0};
+const R={seen:new Set(),screen:'home',pickup:'maarif',dest:null,stop:null,showStop:false,field:'dest',q:'',cat:'eco',pay:'cash',promo:null,schedule:null,svc:'ride',rate:0,tip:0,tags:[],sig:'',rental:null,carSel:null,lastChatN:0};
 let rMap=null,rTimer=null;
 const mine=r=>r.origin==='rider'&&(!r.riderPhone||r.riderPhone===db.me.phone);
 const rideMine=()=>db.rides.find(r=>mine(r)&&ACTIVE.includes(r.status))||null;
@@ -1292,6 +1339,11 @@ const RS={
  },
  searching(){
   const r=rideById(R.rideId);if(!r)return RS.home();const el=(Date.now()-r.t.created)/1000;
+  const pend=(r.offers||[]).filter(o=>o.status==='pending').sort((a,b)=>a.t-b.t);
+  if(pend.length)return `<div><button class="cancel-top" data-act="r-cancel">${ic('close','sm')}Annuler la commande</button></div>
+  <div><div class="status-h" style="font-size:24px">Choisir un chauffeur</div><div class="verif" style="margin-top:6px">${ic('shield','sm')}Tous les chauffeurs sont vérifiés</div></div>
+  ${pend.map(o=>offerCard(r,o)).join('')}
+  ${offersBlock(r)}${tripBlock(r)}`;
   return `<div class="radar"><i></i><i></i><i></i><span class="core">${ic(r.cat==='moto'?'moto':'car','lg')}</span></div>
   <div style="text-align:center"><div class="status-h">Recherche d'un chauffeur…</div><p class="muted" style="margin:6px 0 0">Nous contactons les chauffeurs ${esc(CATS[r.cat].n)} les plus proches de ${esc(r.pickup.n)}.</p></div>
   <div class="progress"><i id="live-prog" style="width:${clamp(el/20*100,4,100)}%"></i></div>
@@ -1359,8 +1411,8 @@ function riderTick(){
     if(['accepted','arrived','ongoing'].includes(r.status)&&R.screen==='searching'){R.screen='ride';toast(`${drv(r.driverId).n} a accepté votre course`,'', 'car');renderRider();return}
     const nd=(r.chat||[]).filter(m=>m.from==='driver').length;if(nd>R.lastChatN){R.lastChatN=nd;if(!$('#modal .chat',host))toast('Nouveau message de votre chauffeur','', 'chat');else renderChat()}
   }
-  if(sig!==R.sig){const prev=R.sig.split('|')[1];renderRider();if(r&&r.status==='arrived'&&prev==='accepted')toast('Votre chauffeur est arrivé','', 'pin')}
-  $$('.offer .tl i',host).forEach(i=>{i.style.width=Math.max(0,(+i.dataset.exp-Date.now())/OFFER_MS*100)+'%'});
+  if(sig!==R.sig){const prev=R.sig.split('|')[1],same=R.sig.split('|')[0]===R.screen&&prev===(r?r.status:undefined);renderRider(same);if(r&&r.status==='arrived'&&prev==='accepted')toast('Votre chauffeur est arrivé','', 'pin')}
+  $$('.o-acc',host).forEach(b=>{const i=b.firstElementChild;if(i)i.style.width=Math.max(0,(+b.dataset.exp-Date.now())/OFFER_MS*100)+'%'});
   const p=$('#live-prog',host),e=$('#live-eta',host);
   if(r&&p)p.style.width=(r.status==='searching'?clamp((Date.now()-r.t.created)/200,4,100):phaseProgress(r)*100)+'%';
   if(r&&e)e.textContent=r.status==='accepted'?etaTxt(r):arrTxt(r);
@@ -1378,25 +1430,18 @@ function riderSim(){
   if(!need)return;
   mutate(d=>{let ch=false;
     d.rides.forEach(r=>{if(!(r.origin==='rider'&&(!r.riderPhone||r.riderPhone===d.me.phone)))return;
-      if(r.status==='searching'&&r.base&&BID().on){
-        (r.offers||[]).forEach(o=>{if(o.status==='pending'&&now-o.t>OFFER_MS){o.status='expired';ch=true}});
-        if(r.price<r.base){
-          const el=now-r.t.created,simN=(r.offers||[]).filter(o=>o.sim).length;
-          if((simN===0&&el>4000)||(simN===1&&el>10000)||(simN===2&&el>19000)){
-            const g=bidRange(r.base),used=(r.offers||[]).map(o=>o.driverId);
-            const dr=d.drivers.filter(x=>x.status==='approved'&&!x.owner&&x.cats.includes(r.cat)&&!used.includes(x.id)).sort(()=>Math.random()-.5)[0];
-            if(dr){const opts=[r.base,r.base+g.st,r.base+2*g.st,Math.max(r.price+g.st,r.base-g.st)].filter(v=>v>r.price&&v<=g.dhi);const pr=opts[Math.floor(Math.random()*opts.length)]||Math.min(g.dhi,r.price+g.st);
-              r.offers=r.offers||[];r.offers.push({id:uid(),driverId:dr.id,price:pr,t:now,status:'pending',sim:true,eta:2+Math.floor(Math.random()*6)});ch=true}
-          }
-          if(el<32000)return;   // offre basse : on laisse le temps aux propositions avant qu'un chauffeur accepte le prix demandé
-        }
-      }
       if(r.status==='searching'){
-        const realOnline=d.drivers.some(x=>x.owner&&x.online&&x.status==='approved'&&x.cats.includes(r.cat)&&!(r.declined||[]).includes(x.id));
-        if(now-r.t.created>(realOnline?20000:6500)){
-          const pool=d.drivers.filter(x=>x.status==='approved'&&!x.owner&&x.cats.includes(r.cat));const dr=pool.sort((a,b)=>Math.hypot(a.x-r.pickup.x,a.y-r.pickup.y)-Math.hypot(b.x-r.pickup.x,b.y-r.pickup.y))[0]||d.drivers[1];
-          let sx=r.pickup.x+(Math.random()<.5?-1:1)*(70+Math.random()*80),sy=r.pickup.y+40+Math.random()*90;if(!GMODE){sx=clamp(sx,20,980);sy=clamp(sy,coastY(sx)+30,980)}
-          Object.assign(r,{status:'accepted',driverId:dr.id,sim:'auto',dstart:{x:sx,y:sy},t:{...r.t,phase:now}});ch=true;
+        // Plusieurs chauffeurs reçoivent la demande ; chacun accepte le prix du passager ou contre-propose. Rien ne démarre sans l'accord du passager.
+        const offs=r.offers||(r.offers=[]);
+        offs.forEach(o=>{if(o.status==='pending'&&now-o.t>OFFER_MS){o.status='expired';ch=true}});
+        const el=now-r.t.created,pend=offs.filter(o=>o.status==='pending'),simN=offs.filter(o=>o.sim).length;
+        if(el>(r.nextSim||2200)&&pend.length<3&&simN<14){
+          const b=BID(),g=bidRange(r.base||r.price),busy=pend.map(o=>o.driverId);
+          const dr=d.drivers.filter(x=>x.status==='approved'&&!x.owner&&x.cats.includes(r.cat)&&!busy.includes(x.id)).sort(()=>Math.random()-.5)[0];
+          if(dr){let price=r.price,at=true;const low=r.base&&r.price<r.base;
+            if(b.on&&Math.random()<(low?.7:.25)){const opts=[r.base,r.base+g.st,r.base+2*g.st,r.price+g.st,r.price+2*g.st].filter(v=>v&&v>r.price&&v<=g.dhi);if(opts.length){price=opts[Math.floor(Math.random()*opts.length)];at=false}}
+            offs.push({id:uid(),driverId:dr.id,price,at,t:now,status:'pending',sim:true,eta:1+Math.floor(Math.random()*8)})}
+          r.nextSim=el+1800+Math.random()*2600;ch=true;
         }
       }else if(r.sim==='auto'){
         const el=now-r.t.phase;
@@ -1408,11 +1453,19 @@ function riderSim(){
       }
     });return ch});
 }
-const OFFER_MS=25000;
+const OFFER_MS=10000;
+function offerCard(r,o){
+  const dr=drv(o.driverId)||{n:'Chauffeur',car:'',rating:5,trips:0},left=Math.max(0,OFFER_MS-(Date.now()-o.t)),isNew=!R.seen.has(o.id);R.seen.add(o.id);
+  return `<div class="offer2 ${isNew?'new':''}"><div class="o-h"><b class="o-price">${money0(o.price)}</b><span class="o-eta">${o.eta||3} min</span></div>
+  ${o.at||o.price===r.price?`<span class="o-badge">${ic('check','sm')} Votre prix</span>`:`<span class="o-badge up">${ic('zap','sm')} ${sgn(o.price-r.price)} sur votre offre</span>`}
+  <div class="o-d">${avatar(dr.n,'')}<div style="min-width:0"><b>${esc(dr.n.split(' ')[0])} <span style="color:var(--amber)">★</span> ${(dr.rating||5).toFixed(2).replace(/\.?0+$/,'')}</b> <span class="dim">${(dr.trips||0).toLocaleString('fr-FR')} courses</span><small>${esc((dr.car||'').split('·')[0].trim())}</small></div></div>
+  <div class="o-a"><button class="btn ghost" data-act="r-offer" data-o="${o.id}" data-ok="0">Refuser</button><button class="o-acc" data-act="r-offer" data-o="${o.id}" data-ok="1" data-exp="${o.t+OFFER_MS}"><i style="width:${left/OFFER_MS*100}%"></i><span>Accepter</span></button></div></div>`;
+}
 function offersBlock(r){
   const b=BID();if(!b.on||!r.base)return '';const g=bidRange(r.base),d=r.price-r.base;
   const pend=(r.offers||[]).filter(o=>o.status==='pending');
-  const mineBox=`<div class="bid" style="padding:12px"><div class="between"><div><div class="eyebrow">Votre offre</div><b class="mono" style="font-size:18px">${money(r.price)}</b> ${d?`<span class="badge ${d>0?'':'r'}">${sgn(d)}</span>`:''}</div>${r.price<g.hi?`<button class="btn ghost sm" data-act="r-raise">${ic('plus','sm')}${g.st} DH</button>`:'<span class="badge n">Maximum</span>'}</div>${pend.length?'':`<small class="muted">${d<0?'Si aucun chauffeur n\'accepte, augmentez votre offre pour trouver plus vite.':'Les chauffeurs proches voient votre offre.'}</small>`}</div>`;
+  const mineBox=`<div class="bid" style="padding:12px"><div class="between"><div><div class="eyebrow">Votre offre</div><b class="mono" style="font-size:18px">${money(r.price)}</b> ${d?`<span class="badge ${d>0?'':'r'}">${sgn(d)}</span>`:''}</div>${r.price<g.hi?`<button class="btn ghost sm" data-act="r-raise">${ic('plus','sm')}${g.st} DH</button>`:'<span class="badge n">Maximum</span>'}</div>${pend.length?'':`<small class="muted">${d<0?'Offre basse : augmentez-la pour recevoir plus de chauffeurs.':'Les chauffeurs proches voient votre offre et vous répondent.'}</small>`}</div>`;
+  return mineBox;
   const cards=pend.map(o=>{const dr=drv(o.driverId)||{n:'Chauffeur',car:'',rating:5};const left=Math.max(0,OFFER_MS-(Date.now()-o.t));return `<div class="offer">${avatar(dr.n,'sm')}<div style="min-width:0"><b style="display:block">${esc(dr.n.split(' ')[0])} · ★ ${(dr.rating||5).toFixed(2)}</b><small class="muted">${esc((dr.car||'').split('·')[0])} · à ${o.eta||3} min</small></div><div class="op">${money(o.price)}<small>${sgn(o.price-r.price)}</small></div>
     <div class="tl"><i data-exp="${o.t+OFFER_MS}" style="width:${left/OFFER_MS*100}%"></i></div>
     <div class="acts"><button class="btn ghost sm" data-act="r-offer" data-o="${o.id}" data-ok="0">Refuser</button><button class="btn primary sm" data-act="r-offer" data-o="${o.id}" data-ok="1">Accepter ${money(o.price)}</button></div></div>`}).join('');
@@ -1429,7 +1482,7 @@ function bidBox(base){
 function createRide(){
   const qa=rQuoteAll();const a=placeOf(R.pickup),b=placeOf(R.dest),s=R.stop?placeOf(R.stop):null;const q=qa.q[R.cat];
   const now=Date.now();
-  const ride={id:'R'+uid(),origin:'rider',riderName:db.me.rider,riderPhone:db.me.phone,riderRating:4.92,pickup:{n:a.n,x:a.x,y:a.y},dest:{n:b.n,x:b.x,y:b.y},stop:s?{n:s.n,x:s.x,y:s.y}:null,cat:R.cat,km:qa.km,min:qa.min,price:offerFor(q.total),base:q.total,offers:[],surge:qa.surge,promo:qa.promo?qa.promo.code:null,payment:R.pay,status:R.schedule?'scheduled':'searching',driverId:null,sim:null,t:{created:now,phase:now,at:R.schedule||null},dur:{arrive:15000,trip:clamp(9000+qa.km*1400,12000,30000)},etaMin:CATS[R.cat].eta,pin:String(1000+Math.floor(Math.random()*9000)),chat:[],declined:[],city:'Casablanca'};
+  const ride={id:'R'+uid(),origin:'rider',riderName:db.me.rider,riderPhone:db.me.phone,riderRating:4.92,riderTrips:((db.riders||[]).find(x=>x.n===db.me.rider)||{trips:0}).trips,pickup:{n:a.n,x:a.x,y:a.y},dest:{n:b.n,x:b.x,y:b.y},stop:s?{n:s.n,x:s.x,y:s.y}:null,cat:R.cat,km:qa.km,min:qa.min,price:offerFor(q.total),base:q.total,offers:[],surge:qa.surge,promo:qa.promo?qa.promo.code:null,payment:R.pay,status:R.schedule?'scheduled':'searching',driverId:null,sim:null,t:{created:now,phase:now,at:R.schedule||null},dur:{arrive:15000,trip:clamp(9000+qa.km*1400,12000,30000)},etaMin:CATS[R.cat].eta,pin:String(1000+Math.floor(Math.random()*9000)),chat:[],declined:[],city:'Casablanca'};
   mutate(d=>{d.rides.push(ride);if(ride.promo){const p=d.promos.find(x=>x.code===ride.promo);if(p)p.uses++}});
   if(R.schedule){toast(`Course planifiée pour ${dfmt(R.schedule)}`,'', 'calendar');R.schedule=null;R.dest=null;R.stop=null;R.screen='home';renderRider();return}
   R.rideId=ride.id;R.lastChatN=0;R.screen='searching';renderRider();
@@ -1449,7 +1502,7 @@ Object.assign(ACTS,{
    R.screen='choose';renderRider()},
  'r-addstop'(){R.showStop=true;R.field='stop';R.q='';renderRider()},
  'r-rmstop'(){R.showStop=false;R.stop=null;R.field='dest';renderRider()},
- 'r-raise'(){const rid=R.rideId,r=rideById(rid);if(!r)return;const g=bidRange(r.base),nv=Math.min(g.hi,r.price+g.st);mutate(d=>{const x=d.rides.find(y=>y.id===rid);if(!x||x.status!=='searching')return false;x.price=Math.min(g.hi,x.price+g.st);(x.offers||[]).forEach(o=>{if(o.status==='pending'&&o.price<=x.price)o.price=x.price})});toast('Offre augmentée à '+money(nv),'', 'zap');renderRider(true)},
+ 'r-raise'(){const rid=R.rideId,r=rideById(rid);if(!r)return;const g=bidRange(r.base),nv=Math.min(g.hi,r.price+g.st);mutate(d=>{const x=d.rides.find(y=>y.id===rid);if(!x||x.status!=='searching')return false;x.price=Math.min(g.hi,x.price+g.st);(x.offers||[]).forEach(o=>{if(o.status==='pending'&&o.price<=x.price){o.price=x.price;o.at=true}})});toast('Offre augmentée à '+money(nv),'', 'zap');renderRider(true)},
  'r-offer'(el){const rid=R.rideId,oid=el.dataset.o,ok=el.dataset.ok==='1';
    const res=mutate(d=>{const r=d.rides.find(x=>x.id===rid);if(!r||r.status!=='searching')return false;const o=(r.offers||[]).find(x=>x.id===oid);if(!o||o.status!=='pending')return false;
      if(!ok){o.status='declined';return}
@@ -1508,7 +1561,7 @@ function sendChat(txt){const id=R.rideId||D.rideId;const from=mode==='chauffeur'
 function renderChat(){const box=$('#chatbox',host);if(!box)return;const r=rideById(R.rideId||D.rideId)||{chat:[]};const me=mode==='chauffeur'?'driver':'rider';box.innerHTML=(r.chat||[]).map(m=>`<div class="msg ${m.from===me?'me':''}">${esc(m.txt)}<small>${hhmm(m.t)}</small></div>`).join('')||'<p class="muted" style="margin:0;font-size:13px">Les messages sont traduits automatiquement (français, darija, arabe, anglais).</p>';box.scrollTop=1e6}
 function riderDrawer(){
   const me=db.me;
-  $('#drawer',host).innerHTML=`<div class="dr-head">${avatar(me.rider)}<div><b>${esc(me.rider)}</b><small>${esc(me.phone||'')}</small></div></div>
+  $('#drawer',host).innerHTML=`<div class="dr-head">${photoPicker(me.rider,'account','')}<div><b>${esc(me.rider)}</b><small>${esc(me.phone||'')}</small><small style="display:block;color:var(--green-hi)">Touchez la photo pour la changer</small></div></div>
   <div class="dr-list">
    ${[['historique','clock','Mes trajets'],['paiement','cash','Paiement','Espèces'],['promotions','tag','Promotions'],['parrainage','gift','Invitez des amis','25 DH'],['securite','shield','Sécurité'],['aide','help','Aide & support'],['parametres','gear','Paramètres']].map(([p,i,n,b])=>`<button class="dr-item" data-act="r-page" data-p="${p}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}
   </div>
@@ -1529,7 +1582,7 @@ function riderPage(p){
   else if(p==='aide'){title='Aide & support';const faq=[['Comment est calculé le prix ?','Prise en charge + distance + durée, avec un minimum par catégorie. En cas de forte demande, un coefficient s\'applique et il est toujours affiché avant de commander.'],['J\'ai oublié un objet dans le véhicule','Ouvrez Mes trajets, sélectionnez la course et contactez le chauffeur via le numéro relais pendant 24 h.'],['Comment devenir chauffeur ?','Passez en mode chauffeur depuis le menu, puis envoyez CIN, permis, carte grise, assurance et autorisation de transport.'],['Puis-je payer en espèces ?','Oui. Les espèces, la carte bancaire et le portefeuille Siir sont acceptés.']];
     body=`<div class="card"><h3>Questions fréquentes</h3><div class="list">${faq.map(([q,a])=>`<div><button class="li" style="width:100%;text-align:left" data-act="r-faq"><span class="tx"><b>${esc(q)}</b></span>${ic('right','sm')}</button><p class="muted" hidden style="margin:0 0 10px;font-size:13px">${esc(a)}</p></div>`).join('')}</div></div>
     <div class="card stack"><h3>Contacter le support</h3><div class="field"><label for="tk-s">Sujet</label><input class="input" id="tk-s" placeholder="Ex. objet oublié, tarif, incident"></div><div class="field"><label for="tk-b">Description</label><textarea class="input" id="tk-b" rows="3" placeholder="Décrivez votre demande"></textarea></div><button class="btn primary" data-act="r-ticket">Envoyer la demande</button></div>`}
-  else if(p==='parametres'){title='Paramètres';body=`<div class="card"><div class="list"><div class="li">${avatar(me.rider,'sm')}<span class="tx"><b>${esc(me.rider)}</b><small>${esc(me.phone||'')} · vérifié</small></span></div><div class="li"><span class="qi">${ic('globe')}</span><span class="tx"><b>Langue</b><small>Français · العربية · English · ⵜⴰⵎⴰⵣⵉⵖⵜ</small></span><span class="badge">FR</span></div><div class="li"><span class="tx"><b>Notifications</b><small>Statut des courses et offres</small></span>${toggle(me.settings.notif,'r-set','notif')}</div><div class="li"><span class="qi">${ic('home')}</span><span class="tx"><b>Maison</b><small>${esc(placeOf(me.home).n)}</small></span></div><div class="li"><span class="qi">${ic('work')}</span><span class="tx"><b>Travail</b><small>${esc(placeOf(me.work).n)}</small></span></div></div></div><button class="btn ghost block" data-act="r-reset">${ic('refresh')}Réinitialiser les données de démo</button>`}
+  else if(p==='parametres'){title='Paramètres';body=`<div class="card" style="display:grid;justify-items:center;gap:8px;text-align:center">${photoPicker(me.rider,'account')}<b>${esc(me.rider)}</b><small class="muted">Votre photo est visible par les chauffeurs quand vous demandez une course.</small><label class="btn ghost sm" style="cursor:pointer">${ic('user','sm')}${photoOf(me.rider)?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" data-photo="account" hidden></label></div><div class="card"><div class="list"><div class="li">${avatar(me.rider,'sm')}<span class="tx"><b>${esc(me.rider)}</b><small>${esc(me.phone||'')} · vérifié</small></span></div><div class="li"><span class="qi">${ic('globe')}</span><span class="tx"><b>Langue</b><small>Français · العربية · English · ⵜⴰⵎⴰⵣⵉⵖⵜ</small></span><span class="badge">FR</span></div><div class="li"><span class="tx"><b>Notifications</b><small>Statut des courses et offres</small></span>${toggle(me.settings.notif,'r-set','notif')}</div><div class="li"><span class="qi">${ic('home')}</span><span class="tx"><b>Maison</b><small>${esc(placeOf(me.home).n)}</small></span></div><div class="li"><span class="qi">${ic('work')}</span><span class="tx"><b>Travail</b><small>${esc(placeOf(me.work).n)}</small></span></div></div></div><button class="btn ghost block" data-act="r-reset">${ic('refresh')}Réinitialiser les données de démo</button>`}
   PH.innerHTML=`<section class="page"><div class="page-h"><button class="iconbtn" data-act="r-pageclose" aria-label="Retour">${ic('back')}</button><h2>${title}</h2></div><div class="page-b">${body}</div></section>`;
 }
 /* ---------- Négociation du prix (bidding) ---------- */
@@ -1543,7 +1596,7 @@ const statusFR=s=>({completed:'Terminée',cancelled:'Annulée',searching:'Recher
 /* =========================================================
    CHAUFFEUR
    ========================================================= */
-const D={counter:0,offerId:null,offerT:0,plan:'month',method:'cmi',req:null,reqT:0,lastSim:0,rideId:null,sig:'',pin:'',rateFor:null,rateV:0,lastChatN:0};
+const D={showStep:false,regPhoto:null,counter:0,offerId:null,offerT:0,plan:'month',method:'cmi',req:null,reqT:0,lastSim:0,rideId:null,sig:'',pin:'',rateFor:null,rateV:0,lastChatN:0};
 let dMap=null,dTimer=null;
 const meD=()=>db.drivers.find(x=>x.id===MYD);
 const DP=()=>{const m=meD();return (m&&m.prefs)||DEFPREFS};
@@ -1581,6 +1634,7 @@ function driverRegisterPage(){
   <div class="card stack"><h3>Véhicule</h3><div class="f2"><div class="field"><label for="dr-car">Marque et modèle</label><input class="input" id="dr-car" placeholder="Dacia Logan" required></div><div class="field"><label for="dr-color">Couleur</label><input class="input" id="dr-color" placeholder="Blanc" required></div></div>
   <div class="field"><label>Immatriculation</label><div class="row"><input class="input mono" id="dr-p1" inputmode="numeric" placeholder="12345" maxlength="5" required style="flex:2"><select class="input" id="dr-p2" style="flex:1">${['أ','ب','د','هـ','و','ط'].map(x=>`<option>${x}</option>`).join('')}</select><input class="input mono" id="dr-p3" inputmode="numeric" placeholder="6" maxlength="2" required style="flex:1"></div></div>
   <div class="field"><label for="dr-cat">Catégorie souhaitée</label><select class="input" id="dr-cat">${['eco','comfort','femme','xl','moto','black','colis'].map(c=>`<option value="${c}">${CATS[c].n}</option>`).join('')}</select></div></div>
+  <div class="card stack"><h3>Photo de profil</h3><div class="row"><span id="reg-photo">${avatar(fullName(acc),'lg',null,photoOf(fullName(acc)))}</span><span style="flex:1"><small class="muted">Obligatoire. Visage bien visible, de face, sans lunettes de soleil. Elle apparaît dans vos propositions aux passagers.</small><label class="btn ghost sm" style="cursor:pointer;margin-top:8px">${ic('user','sm')}Choisir une photo<input type="file" accept="image/*" capture="user" data-photo="driver" hidden></label></span></div></div>
   <div class="card stack"><h3>Documents</h3><small class="muted">Photos nettes, format JPG, PNG ou PDF.</small>${DOCS.map(([k,n])=>`<label class="filebox" id="fb-${k}">${ic('doc')}<span style="flex:1"><b style="display:block;font-size:13px">${n}</b><small class="muted" id="fn-${k}">Ajouter un fichier</small></span><input type="file" accept="image/*,.pdf" data-doc="${k}"></label>`).join('')}</div>
   <div class="err" id="dr-err" hidden></div>
   <button class="btn red block">Envoyer mon dossier</button></form></section>`;
@@ -1591,7 +1645,9 @@ function driverRegisterPage(){
     if(!/^[A-Z]{1,2}\d{4,7}$/i.test(g('dr-cin'))){err.textContent='N° de CIN invalide (ex. BE123456).';err.hidden=false;return}
     if(!/^\d{3,5}$/.test(g('dr-p1'))||!/^\d{1,2}$/.test(g('dr-p3'))){err.textContent='Immatriculation invalide (ex. 12345 | أ | 6).';err.hidden=false;return}
     if(Object.values(docs).filter(v=>v==='review').length<2){err.textContent='Ajoutez au moins votre CIN et votre permis (version test : n\'importe quelle image convient).';err.hidden=false;return}
-    const vals={n:fullName(curAccount())||meD().n,cin:g('dr-cin').toUpperCase(),permis:g('dr-permis'),car:g('dr-car')+' · '+g('dr-color'),plate:[g('dr-p1'),$('#dr-p2',host).value,g('dr-p3')],cats:[$('#dr-cat',host).value],status:'pending',docs,rating:0,trips:0,sub:{status:'none'}};
+    const ph=D.regPhoto||photoOf(fullName(curAccount()));if(!ph){err.textContent='Ajoutez votre photo de profil.';err.hidden=false;return}
+    if(D.regPhoto)setAccountPhoto(D.regPhoto);
+    const vals={photo:ph,n:fullName(curAccount())||meD().n,cin:g('dr-cin').toUpperCase(),permis:g('dr-permis'),car:g('dr-car')+' · '+g('dr-color'),plate:[g('dr-p1'),$('#dr-p2',host).value,g('dr-p3')],cats:[$('#dr-cat',host).value],status:'pending',docs,rating:0,trips:0,sub:{status:'none'}};
     mutate(d=>{const d1=d.drivers.find(x=>x.id===MYD);if(d1)Object.assign(d1,vals)});
     $('#pagehost',host).innerHTML='';toast('Dossier envoyé · vérification sous 48 h','', 'doc');renderDriver()});
 }
@@ -1623,7 +1679,7 @@ function dFit(){if(!dMap)return;dMap.bottom=$('#sheet',host)?.offsetHeight||0;co
   if(r&&['accepted','arrived','ongoing'].includes(r.status)){dMap.fit(r.status==='accepted'?[r.dstart,r.pickup]:[r.pickup,r.dest],60);return}
   const q=D.req&&rideById(D.req);if(q){dMap.fit([me,q.pickup,q.dest],50);return}
   dMap.focus(me.x,me.y,me.online?1.25:1.7)}
-function driverSig(){const r=D.rideId&&rideById(D.rideId),q=D.req&&rideById(D.req),o=q&&D.offerId&&(q.offers||[]).find(x=>x.id===D.offerId);return [meD().status,meD().online,D.req,D.rateFor,r?r.status:'',!!subOf(meD()),!!subPending(),q?q.price:'',D.offerId,o?o.status:''].join('|')}
+function driverSig(){const r=D.rideId&&rideById(D.rideId),q=D.req&&rideById(D.req),o=q&&D.offerId&&(q.offers||[]).find(x=>x.id===D.offerId);return [D.showStep,meD().status,meD().online,D.req,D.rateFor,r?r.status:'',!!subOf(meD()),!!subPending(),q?q.price:'',D.offerId,o?o.status:''].join('|')}
 function renderDriver(){const wasReq=!!$('.req',host);
   const sh=$('#sheet',host);if(!sh)return;const me=meD(),dd=DP();let h='';
   const r=D.rideId&&rideById(D.rideId);
@@ -1643,7 +1699,7 @@ function renderDriver(){const wasReq=!!$('.req',host);
     h=`<div class="req"><div class="between"><div><span class="badge ${q.surge>1?'a':''}">${esc(CATS[q.cat].n)}${q.surge>1?' · ×'+q.surge.toFixed(1):''}</span><div class="fare" style="margin-top:8px">${money(q.price)}</div><small class="muted">${q.base&&q.base!==q.price?`Offre du passager · conseillé ${money(q.base)} <span class="badge ${q.price>q.base?'':'r'}">${sgn(q.price-q.base)}</span>`:'Espèces · 100 % pour vous'}</small></div><div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(150,220,190,.15)" stroke-width="5"/><circle id="ringc" cx="29" cy="29" r="25" fill="none" stroke="#2EE59D" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="0"/></svg><b id="ringt">15</b></div></div>
     <div class="trip" style="margin-top:12px"><div class="eyebrow">Trajet</div><div class="pt"><i></i><span><b>Prise en charge · ${esc(q.pickup.n)}</b><span class="addr" id="ad-p"></span><small class="muted">À ${pk.toFixed(1).replace('.',',')} km de vous · ${Math.max(1,Math.round(pk*2.4))} min</small></span></div>${q.stop?`<div class="pt s"><i></i><span><b>Arrêt · ${esc(q.stop.n)}</b></span></div>`:''}<div class="pt d"><i></i><span><b>Destination · ${esc(q.dest.n)}</b><span class="addr" id="ad-d"></span><small class="muted">${q.km.toFixed(1).replace('.',',')} km · ${q.min} min de course</small></span></div>
     <button class="kv" style="width:100%;border-top:1px dashed var(--line);margin-top:4px;color:var(--green-hi);font-weight:700" data-act="d-steps" data-w="req"><span>${ic('route','sm')} Voir l'itinéraire détaillé</span><span>›</span></button></div>
-    <div class="row" style="margin-top:12px">${avatar(q.riderName,'sm')}<small class="muted" style="flex:1">${esc(q.riderName)} · ★ ${(q.riderRating||4.8).toFixed(2)}</small></div>
+    <div class="riderhead">${avatar(q.riderName,'lg')}<div><b>${esc(q.riderName.split(' ')[0])}</b><small class="muted">★ ${(q.riderRating||4.8).toFixed(2)} · ${(q.riderTrips||0).toLocaleString('fr-FR')} courses</small></div><span class="badge n">${esc(CATS[q.cat].n)}</span></div>
     ${driverBidBox(q)}</div>`}
   else if(!me.online&&!subOf(me)){h=driverPaywall()}
   else if(!me.online){const sb=subOf(me),left=(sb.expiresAt-Date.now())/864e5;h=`<div style="text-align:center;display:grid;gap:6px"><div class="eyebrow">Vous êtes hors ligne</div><div class="status-h">Prêt à rouler, ${esc(me.n.split(' ')[0])} ?</div></div>
@@ -1661,16 +1717,26 @@ function renderDriver(){const wasReq=!!$('.req',host);
   const e=$('#d-earn',host);if(e)e.textContent=money(todayEarn());
 }
 function rerenderDriverSub(){const pg=$('#pagehost .page-h h2',host);if(pg&&pg.textContent==='Abonnement')driverPage('abonnement');renderDriver()}
+function proposeOffer(price,at){
+  const qid=D.req,q=rideById(qid);if(!q)return;const me=meD(),o={id:uid(),driverId:MYD,price,at:!!at||price===q.price,t:Date.now(),status:'pending',sim:false,eta:Math.max(1,Math.round(Math.hypot(q.pickup.x-me.x,q.pickup.y-me.y)*KM_PER_U*2.4))};
+  const ok=mutate(d=>{const x=d.rides.find(y=>y.id===qid);if(!x||x.status!=='searching')return false;x.offers=(x.offers||[]).filter(z=>!(z.driverId===MYD&&z.status==='pending'));x.offers.push(o)});
+  if(ok===false){toast('La demande n\'est plus disponible','r');D.req=null;renderDriver();return}
+  D.offerId=o.id;D.offerT=o.t;D.showStep=false;toast(o.at?'Vous acceptez '+money(price)+' · le passager doit confirmer':'Proposition de '+money(price)+' envoyée','', o.at?'check':'zap');renderDriver();
+}
 function driverBidBox(q){
   const b=BID(),base=q.base||q.price,g=bidRange(base),myO=D.offerId&&(q.offers||[]).find(o=>o.id===D.offerId);
   if(myO&&myO.status==='pending'){const left=Math.max(0,Math.ceil((OFFER_MS-(Date.now()-myO.t))/1000));
-    return `<div class="counter" style="border-style:solid;border-color:rgba(46,229,157,.45)"><div class="between"><div><div class="eyebrow">Proposition envoyée</div><b style="font-family:var(--f-display);font-size:22px">${money(myO.price)}</b></div><span class="badge a" id="d-offer-left">${left} s</span></div><small class="muted">En attente de la réponse de ${esc(q.riderName.split(' ')[0])}…</small><div class="scan"></div><button class="btn ghost sm block" data-act="d-offer-cancel">Retirer ma proposition</button></div>`}
-  const acc=`<div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" data-act="d-decline">Refuser</button><button class="btn primary" style="flex:2" data-act="d-accept">Accepter ${money(q.price)}</button></div>`;
-  if(!b.on||q.price>=g.dhi)return acc;
+    return `<div class="counter" style="border-style:solid;border-color:rgba(46,229,157,.45)"><div class="between"><div><div class="eyebrow">${myO.at?'Prix accepté · en attente de confirmation':'Proposition envoyée'}</div><b style="font-family:var(--f-display);font-size:22px">${money(myO.price)}</b></div><span class="badge a" id="d-offer-left">${left} s</span></div><small class="muted">En attente de la réponse de ${esc(q.riderName.split(' ')[0])}…</small><div class="scan"></div><button class="btn ghost sm block" data-act="d-offer-cancel">Retirer ma proposition</button></div>`}
+  const acc=`<button class="btn primary block" style="margin-top:12px" data-act="d-accept">Accepter pour ${money0(q.price)}</button>`;
+  const refuse=`<button class="btn ghost block" style="margin-top:8px" data-act="d-decline">Passer</button>`;
+  if(!b.on||q.price>=g.dhi)return acc+refuse;
+  const c1=Math.min(g.dhi,q.price+g.st),c2=Math.min(g.dhi,q.price+2*g.st);
+  const chips=`<small class="muted" style="display:block;text-align:center;margin-top:10px">Proposez votre prix</small><div class="qchips" style="margin-top:6px"><button class="qchip" data-act="d-quick" data-v="${c1}">${money0(c1)}</button><button class="qchip" data-act="d-quick" data-v="${c2}" ${c2===c1?'disabled':''}>${money0(c2)}</button><button class="qchip" data-act="d-edit" aria-label="Saisir un autre montant">✎</button></div>`;
+  if(!D.showStep)return acc+chips+refuse;
   if(!D.counter||D.counter<=q.price||D.counter>g.dhi)D.counter=Math.min(g.dhi,q.price+g.st);
-  return acc+`<div class="counter"><div class="between"><div><div class="eyebrow">Proposer un autre prix</div><small class="muted">Jusqu'à ${money(g.dhi)} (+${b.driverPct} % du conseillé)</small></div></div>
+  return acc+chips+`<div class="counter"><div class="between"><div><div class="eyebrow">Proposer un autre prix</div><small class="muted">Jusqu'à ${money(g.dhi)} (+${b.driverPct} % du conseillé)</small></div></div>
     <div class="bidrow"><button class="bidbtn" data-act="d-bid" data-d="-1" aria-label="Baisser" ${D.counter<=q.price+g.st?'disabled':''}>−</button><div class="bidval" style="font-size:24px">${money(D.counter)}<small>${sgn(D.counter-q.price)} sur l'offre</small></div><button class="bidbtn" data-act="d-bid" data-d="1" aria-label="Augmenter" ${D.counter>=g.dhi?'disabled':''}>+</button></div>
-    <button class="btn ghost block" data-act="d-propose" style="border-color:rgba(244,183,64,.5)">${ic('zap','sm')}Proposer ${money(D.counter)}</button></div>`;
+    <button class="btn ghost block" data-act="d-propose" style="border-color:rgba(244,183,64,.5)">${ic('zap','sm')}Proposer ${money(D.counter)}</button></div>`+refuse;
 }
 function nextStepHTML(r){const c=currentStep(rideSteps(r),phaseProgress(r));return `<span class="mi">${MAN_IC(c.s.man)}</span><span><b>${esc(c.s.t)}</b><small>${c.left?'dans '+fmtDist(c.left)+' · ':''}${c.next?'puis '+esc(c.next.t.slice(0,48))+(c.next.t.length>48?'…':''):'touchez pour l\'itinéraire complet'}</small></span>`}
 function driverTick(){
@@ -1686,14 +1752,14 @@ function driverTick(){
     if(D.req&&D.offerId){const q=rideById(D.req),o=q&&(q.offers||[]).find(x=>x.id===D.offerId);
       if(q&&q.status==='accepted'&&q.driverId===MYD){D.rideId=q.id;D.req=null;D.offerId=null;D.lastChatN=0;toast('Le passager a accepté votre prix : '+money(q.price),'', 'check');renderDriver();return}
       if(!q||!o||o.status!=='pending'||q.status!=='searching'){mutate(d=>{const x=d.rides.find(y=>y.id===D.req);if(x){x.declined=[...(x.declined||[]),MYD];if(x.origin==='simrider'&&x.status==='searching'){x.status='cancelled';x.t.done=now}}});D.req=null;D.offerId=null;toast(o&&o.status==='expired'?'Pas de réponse du passager':'Le passager a refusé votre proposition','r');renderDriver();return}
-      if(q.origin==='simrider'&&now-o.t>2600){const accept=o.price<=q.base*1.1||Math.random()<.35;const oid=o.id,qid=q.id,me=meD();mutate(d=>{const x=d.rides.find(y=>y.id===qid),y=x&&(x.offers||[]).find(z=>z.id===oid);if(!x||!y||y.status!=='pending')return false;if(accept){y.status='accepted';Object.assign(x,{status:'accepted',driverId:MYD,price:y.price,sim:'driver',dstart:{x:me.x,y:me.y},t:{...x.t,phase:Date.now()}});x.etaMin=Math.max(2,Math.round(Math.hypot(x.pickup.x-me.x,x.pickup.y-me.y)*KM_PER_U*2.4))}else y.status='declined'})}
+      if(q.origin==='simrider'&&now-o.t>2600){const accept=o.at?Math.random()<.92:(o.price<=(q.base||q.price)*1.1||Math.random()<.35);const oid=o.id,qid=q.id,me=meD();mutate(d=>{const x=d.rides.find(y=>y.id===qid),y=x&&(x.offers||[]).find(z=>z.id===oid);if(!x||!y||y.status!=='pending')return false;if(accept){y.status='accepted';Object.assign(x,{status:'accepted',driverId:MYD,price:y.price,sim:'driver',dstart:{x:me.x,y:me.y},t:{...x.t,phase:Date.now()}});x.etaMin=Math.max(2,Math.round(Math.hypot(x.pickup.x-me.x,x.pickup.y-me.y)*KM_PER_U*2.4))}else y.status='declined'})}
       const lb=$('#d-offer-left',host);if(lb)lb.textContent=Math.max(0,Math.ceil((OFFER_MS-(now-o.t))/1000))+' s';
     }
     else if(D.req){const q=rideById(D.req);const left=15-(now-D.reqT)/1000;
       if(!q||q.status!=='searching'){D.req=null;toast('La demande n\'est plus disponible','r');renderDriver();return}
       if(left<=0){ACTS['d-decline']();toast('Demande expirée','r');return}
       const rc=$('#ringc',host),rt=$('#ringt',host);if(rc){rc.setAttribute('stroke-dashoffset',String(157*(1-left/15)));rt.textContent=Math.ceil(left)}
-      if(DP().auto&&now-D.reqT>1500)ACTS['d-accept']();
+      if(DP().auto&&now-D.reqT>1500&&!D.offerId)ACTS['d-accept']();
     }else{
       const cand=db.rides.find(x=>x.status==='searching'&&!(x.declined||[]).includes(MYD)&&me.cats.includes(x.cat)&&now-x.t.created<20000&&(x.origin==='rider'||x.target===MYD));
       if(cand){D.req=cand.id;D.reqT=now;renderDriver();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return}
@@ -1710,7 +1776,7 @@ function spawnSimRequest(){
   if(GMODE&&near.length<2){const an=Math.random()*6.28,bn=Math.random()*6.28,ra=40+Math.random()*60,rb=150+Math.random()*200;a={n:'Prise en charge à '+Math.round(ra*18.5/10)*10+' m',x:me.x+Math.cos(an)*ra,y:me.y+Math.sin(an)*ra};b={n:'Destination à '+(rb*KM_PER_U).toFixed(1).replace('.',',')+' km',x:a.x+Math.cos(bn)*rb,y:a.y+Math.sin(bn)*rb}}
   const cat=me.cats[Math.random()<.8?0:me.cats.length-1];const p=routePath(a,null,b),km=tripKm(p),min=tripMin(km),surge=surgeAt(a.x,a.y),q=quote(cat,km,min,surge,null);
   const now=Date.now();
-  mutate(d=>{d.rides.push({id:'R'+uid(),origin:'simrider',target:MYD,riderName:RIDER_NAMES[Math.floor(Math.random()*RIDER_NAMES.length)],riderRating:+(4.6+Math.random()*.4).toFixed(2),pickup:{n:a.n,x:a.x,y:a.y},dest:{n:b.n,x:b.x,y:b.y},stop:null,cat,km,min,price:(()=>{const b=BID();if(!b.on)return q.total;const g=bidRange(q.total);const r=Math.random();return r<.45?q.total:r<.8?Math.max(g.lo,q.total-g.st*(1+Math.floor(Math.random()*2))):Math.min(g.hi,q.total+g.st)})(),base:q.total,offers:[],surge,promo:null,payment:'cash',status:'searching',driverId:null,sim:null,t:{created:now,phase:now},dur:{arrive:14000,trip:clamp(9000+km*1400,12000,30000)},etaMin:Math.max(2,Math.round(Math.hypot(a.x-me.x,a.y-me.y)*KM_PER_U*2.4)),pin:String(1000+Math.floor(Math.random()*9000)),chat:[],declined:[],city:'Casablanca'})});
+  mutate(d=>{d.rides.push({id:'R'+uid(),origin:'simrider',target:MYD,riderName:RIDER_NAMES[Math.floor(Math.random()*RIDER_NAMES.length)],riderRating:+(4.6+Math.random()*.4).toFixed(2),riderTrips:5+Math.floor(Math.random()*400),pickup:{n:a.n,x:a.x,y:a.y},dest:{n:b.n,x:b.x,y:b.y},stop:null,cat,km,min,price:(()=>{const b=BID();if(!b.on)return q.total;const g=bidRange(q.total);const r=Math.random();return r<.45?q.total:r<.8?Math.max(g.lo,q.total-g.st*(1+Math.floor(Math.random()*2))):Math.min(g.hi,q.total+g.st)})(),base:q.total,offers:[],surge,promo:null,payment:'cash',status:'searching',driverId:null,sim:null,t:{created:now,phase:now},dur:{arrive:14000,trip:clamp(9000+km*1400,12000,30000)},etaMin:Math.max(2,Math.round(Math.hypot(a.x-me.x,a.y-me.y)*KM_PER_U*2.4)),pin:String(1000+Math.floor(Math.random()*9000)),chat:[],declined:[],city:'Casablanca'})});
 }
 Object.assign(ACTS,{
  'd-menu'(){driverDrawer();$('#drawer',host).classList.add('on');$('#scrim',host).classList.add('on')},
@@ -1723,7 +1789,8 @@ Object.assign(ACTS,{
  'd-instr'(){const p=subPending();if(!p)return;openModal(`<h3>${p.method==='virement'?'Effectuez le virement':'Payez chez Wafacash'}</h3><div class="trip"><div class="kv"><span>Bénéficiaire</span><span>SIIR SARL</span></div>${p.method==='virement'?'<div class="kv"><span>Banque / RIB</span><span>À configurer</span></div>':''}<div class="kv"><span>Montant</span><span>${p.amount} DH</span></div><div class="kv tot"><span>Référence</span><span>${p.ref}</span></div></div><p class="muted" style="margin:0;font-size:13px">Indiquez la référence ${p.method==='virement'?'dans le motif du virement':'au guichet'}. L'activation se fait dès validation par l'équipe SIIR! — dans cette démo, depuis Admin › Abonnements.</p><button class="btn ghost block" data-act="r-copy" data-t="${p.ref}">${ic('copy')}Copier la référence</button>`)},
  'd-register'(){driverRegisterPage()},
  'd-bid'(el){const q=rideById(D.req);if(!q)return;const g=bidRange(q.base||q.price);D.counter=clamp(D.counter+(+el.dataset.d)*g.st,q.price+g.st,g.dhi);const c=$('.counter',host);if(!c)return renderDriver();$('.bidval',c).innerHTML=money(D.counter)+'<small>'+sgn(D.counter-q.price)+' sur l\'offre</small>';$('[data-act="d-bid"][data-d="-1"]',c).disabled=D.counter<=q.price+g.st;$('[data-act="d-bid"][data-d="1"]',c).disabled=D.counter>=g.dhi;$('[data-act="d-propose"]',c).innerHTML=ic('zap','sm')+'Proposer '+money(D.counter)},
- 'd-propose'(){const qid=D.req,q=rideById(qid);if(!q)return;const me=meD(),price=D.counter,o={id:uid(),driverId:MYD,price,t:Date.now(),status:'pending',sim:false,eta:Math.max(2,Math.round(Math.hypot(q.pickup.x-me.x,q.pickup.y-me.y)*KM_PER_U*2.4))};
+ 'd-propose'(){proposeOffer(D.counter,false)},
+ 'd-propose-old'(){const qid=D.req,q=rideById(qid);if(!q)return;const me=meD(),price=D.counter,o={id:uid(),driverId:MYD,price,t:Date.now(),status:'pending',sim:false,eta:Math.max(2,Math.round(Math.hypot(q.pickup.x-me.x,q.pickup.y-me.y)*KM_PER_U*2.4))};
    const ok=mutate(d=>{const x=d.rides.find(y=>y.id===qid);if(!x||x.status!=='searching')return false;x.offers=(x.offers||[]).filter(z=>!(z.driverId===MYD&&z.status==='pending'));x.offers.push(o)});
    if(ok===false){toast('La demande n\'est plus disponible','r');D.req=null;renderDriver();return}
    D.offerId=o.id;D.offerT=o.t;toast('Proposition de '+money(price)+' envoyée au passager','', 'zap');renderDriver()},
@@ -1738,8 +1805,10 @@ Object.assign(ACTS,{
  'd-online'(){if(!subOf(meD())){toast('Abonnement requis pour passer en ligne','r');return}mutate(d=>{d.drivers.find(x=>x.id===MYD).online=true});D.onlineAt=Date.now();D.lastSim=Date.now()-4000;toast('Vous êtes en ligne. Les demandes vont arriver.','', 'power');renderDriver()},
  'd-offline'(){mutate(d=>{d.drivers.find(x=>x.id===MYD).online=false});D.req=null;toast('Vous êtes hors ligne','r','power');renderDriver()},
  'd-set'(el){const k=el.dataset.k;mutate(d=>{const p=d.drivers.find(x=>x.id===MYD).prefs;p[k]=!p[k]});el.classList.toggle('on');el.setAttribute('aria-checked',el.classList.contains('on'))},
- 'd-accept'(){const id=D.req;if(!id)return;D.offerId=null;D.counter=0;const me=meD();const ok=mutate(d=>{const r=d.rides.find(x=>x.id===id);if(!r||r.status!=='searching')return false;Object.assign(r,{status:'accepted',driverId:MYD,sim:'driver',dstart:{x:me.x,y:me.y},t:{...r.t,phase:Date.now()}});r.etaMin=Math.max(2,Math.round(Math.hypot(r.pickup.x-me.x,r.pickup.y-me.y)*KM_PER_U*2.4))});D.req=null;if(ok===false){toast('Trop tard, la course a été prise','r');renderDriver();return}D.rideId=id;D.lastChatN=0;toast('Course acceptée. Navigation vers le passager.','', 'route');renderDriver()},
- 'd-decline'(){const id=D.req;D.offerId=null;D.counter=0;mutate(d=>{const r=d.rides.find(x=>x.id===id);if(r){r.declined=[...(r.declined||[]),MYD];if(r.origin==='simrider'){r.status='cancelled';r.t.done=Date.now()}}});D.req=null;renderDriver()},
+ 'd-accept'(){const q=rideById(D.req);if(!q)return;proposeOffer(q.price,true)},
+ 'd-quick'(el){proposeOffer(+el.dataset.v,false)},
+ 'd-edit'(){D.showStep=!D.showStep;renderDriver()},
+ 'd-decline'(){const id=D.req;D.offerId=null;D.counter=0;D.showStep=false;mutate(d=>{const r=d.rides.find(x=>x.id===id);if(r){r.declined=[...(r.declined||[]),MYD];if(r.origin==='simrider'){r.status='cancelled';r.t.done=Date.now()}}});D.req=null;renderDriver()},
  'd-arrived'(){const rid=D.rideId;mutate(d=>{const r=d.rides.find(x=>x.id===rid);if(!r)return false;r.status='arrived';r.t.phase=Date.now()});toast('Passager notifié de votre arrivée','', 'bell');renderDriver()},
  'd-start'(){const r=rideById(D.rideId);const ins=$$('.pinpad input',host);if(ins.length){const v=ins.map(i=>i.value).join('');if(v!==r.pin){toast('PIN incorrect. Demandez au passager son code à 4 chiffres.','r');ins.forEach(i=>i.value='');ins[0].focus();return}}const rid=D.rideId;mutate(d=>{const x=d.rides.find(y=>y.id===rid);if(!x)return false;x.status='ongoing';x.t.phase=Date.now()});toast('Course démarrée. Bonne route !','', 'route');renderDriver()},
  'd-finish'(){const id=D.rideId;mutate(d=>{const r=d.rides.find(x=>x.id===id);if(!r||r.status==='completed')return false;completeRide(d,r)});D.rideId=null;D.rateFor=id;D.rateV=5;renderDriver()},
@@ -1754,7 +1823,7 @@ Object.assign(ACTS,{
  'd-upload'(el){toast('Document « '+el.dataset.n+' » envoyé pour vérification','', 'doc')},
 });
 function driverDrawer(){const me=meD();
-  $('#drawer',host).innerHTML=`<div class="dr-head">${avatar(me.n,'',me.rating.toFixed(2))}<div><b>${esc(me.n)}</b><small>${esc(me.car)}</small><div style="margin-top:6px">${plate(me.plate)}</div></div></div>
+  $('#drawer',host).innerHTML=`<div class="dr-head"><label class="phpick">${avatar(me.n,'',me.rating?me.rating.toFixed(2):'')}<span class="cam">${ic('user','sm')}</span><input type="file" accept="image/*" data-photo="account" aria-label="Changer la photo"></label><div><b>${esc(me.n)}</b><small>${esc(me.car)}</small><div style="margin-top:6px">${plate(me.plate)}</div></div></div>
   <div class="dr-list">${[['abonnement','ticket','Abonnement',subOf(me)?'Actif':'Inactif'],['gains','chart','Gains',money(todayEarn())],['historique','clock','Historique des courses'],['documents','doc','Documents'],['vehicule','car','Véhicule'],['bonus','target','Défis & bonus',DP().bonusDone+'/'+DP().bonusGoal],['aide','help','Support chauffeur'],['parametres','gear','Paramètres']].map(([p,i,n,b])=>`<button class="dr-item" data-act="d-page" data-p="${p}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>
   <button class="dr-item" data-act="r-logout">${ic('logout')}Se déconnecter</button>
   <a class="switchcard g" href="#passager">${ic('user','lg')}<span><b>Passer en mode passager</b><small>Commandez une course avec le même compte</small></span></a>`}
