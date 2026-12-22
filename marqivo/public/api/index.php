@@ -231,7 +231,7 @@ $POST = array(
     if (isset($in['announcements'])) { $a = array(); foreach (array_slice(sub_in($in, 'announcements'), 0, 30) as $x) { if (is_array($x)) { $a[] = array('fr' => line_in($x, 'fr', 200, true), 'en' => line_in($x, 'en', 200), 'at' => line_in($x, 'at', 40) ?: gmdate('c'), 'on' => !empty($x['on'])); } } $s['announcements'] = $a; } save('settings', $s); return array('settings' => $s);
   },
   'admin-mail' => function (array $in) {
-    need_admin(); $c = mail_config(); foreach (array('host', 'user', 'fromName') as $k) { $c[$k] = line_in($in, $k, 160); } $c['enabled'] = !empty($in['enabled']); $c['port'] = int_in($in, 'port', 1, 65535); $c['secure'] = enum_in($in, 'secure', array('tls', 'ssl', 'none')); $c['from'] = email_in($in, 'from'); $c['notify'] = email_in($in, 'notify');
+    need_admin(); $c = mail_config(); foreach (array('host', 'user', 'fromName') as $k) { $c[$k] = line_in($in, $k, 160); } $c['enabled'] = !empty($in['enabled']); $c['anyCert'] = !empty($in['anyCert']); $c['port'] = int_in($in, 'port', 1, 65535); $c['secure'] = enum_in($in, 'secure', array('tls', 'ssl', 'none')); $c['from'] = email_in($in, 'from'); $c['notify'] = email_in($in, 'notify');
     if (!empty($in['pass']) && is_string($in['pass'])) { $c['pass'] = $in['pass']; } save('mail', $c); $to = email_in($in, 'testTo', false); $r = null; if ($to !== '') { unlock(); $r = send_mail($to, 'MARQIVO — test', mail_page('L’envoi fonctionne', 'Ce message confirme que les e-mails de MARQIVO partent correctement.')); } return array('test' => $r);
   },
   /* Reprise des données que l'ancien site gardait dans le navigateur de l'administrateur. */

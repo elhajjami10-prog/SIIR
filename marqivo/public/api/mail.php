@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 function mail_config(): array {
-  return array_replace(array('enabled' => true, 'host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '', 'from' => 'contact@marqivo.ma', 'fromName' => 'MARQIVO', 'notify' => 'contact@marqivo.ma'), load('mail'));
+  return array_replace(array('enabled' => true, 'host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '', 'anyCert' => false, 'from' => 'contact@marqivo.ma', 'fromName' => 'MARQIVO', 'notify' => 'contact@marqivo.ma'), load('mail'));
 }
 function mail_word(string $s): string { if (!preg_match('/[^\x20-\x7e]/', $s)) { return $s; } return function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($s, 'UTF-8', 'B', "\r\n") : '=?UTF-8?B?' . base64_encode($s) . '?='; }
 /* En-têtes et corps complets : version texte, version HTML, lignes courtes, identifiant au nom du domaine. Les filtres anti-spam pénalisent leur absence. */
@@ -15,6 +15,22 @@ function mail_mime(array $c, string $html, string $replyTo): array {
   $h = 'From: ' . (preg_match('/^[A-Za-z0-9 ]+$/D', $name) ? $name : mail_word($name)) . ' <' . $from . ">\r\n" . ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '') . 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . '@' . $dom . ">\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"" . $cut . '"';
   return array($h, $part('text/plain', $t) . $part('text/html', $html) . '--' . $cut . '--');
 }
+function mq_ehlo(): string { return preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['SERVER_NAME'] ?? '')) ?: 'marqivo.ma'; }
+/* Ouvre la connexion, jusqu'au canal chiffré. Aucun identifiant n'est envoyé ici. */
+function mq_smtp_open(string $host, int $port, string $secure, bool $verify): array {
+  $o = array('verify_peer' => $verify, 'verify_peer_name' => $verify, 'allow_self_signed' => !$verify, 'SNI_enabled' => true, 'peer_name' => $host, 'capture_peer_cert' => true); $ca = __DIR__ . '/cacert.pem'; if (is_file($ca)) { $o['cafile'] = $ca; }
+  $ctx = stream_context_create(array('ssl' => $o)); $no = function (string $e, string $d = '') use (&$fp): array { if (is_resource($fp)) { fclose($fp); } return array('ok' => false, 'error' => $e, 'detail' => $d); };
+  $fp = @stream_socket_client('tcp://' . $host . ':' . $port, $en, $es, 12, STREAM_CLIENT_CONNECT, $ctx); if (!$fp) { return $no('connect'); } stream_set_timeout($fp, 12);
+  $m = STREAM_CRYPTO_METHOD_TLS_CLIENT; if (defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')) { $m |= STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT; }
+  $tls = function () use ($fp, $m): array { $msg = ''; set_error_handler(function ($n, $s) use (&$msg) { $msg .= ' ' . $s; return true; }); $r = stream_socket_enable_crypto($fp, true, $m); restore_error_handler(); return $r ? array('') : array(preg_match('/certificate|peer|CN=/i', $msg) ? 'cert' : 'tls', $msg); };
+  $say = function (string $x) use ($fp): int { if ($x !== '') { fwrite($fp, $x . "\r\n"); } $l = ''; while (($l = fgets($fp, 1024)) !== false && isset($l[3]) && $l[3] === '-') { } return (int) substr((string) $l, 0, 3); };
+  if ($secure === 'ssl') { $r = $tls(); if ($r[0] !== '') { return $no($r[0]); } } if ($say('') !== 220) { return $no('banner'); }
+  $h = mq_ehlo(); if ($say('EHLO ' . $h) !== 250) { $say('HELO ' . $h); }
+  if ($secure === 'tls') { if ($say('STARTTLS') !== 220) { return $no('starttls'); } $r = $tls(); if ($r[0] !== '') { return $no($r[0]); } $say('EHLO ' . $h); }
+  $names = ''; $x = stream_context_get_params($fp)['options']['ssl']['peer_certificate'] ?? null; if ($x && function_exists('openssl_x509_parse')) { $i = openssl_x509_parse($x) ?: array(); preg_match_all('/DNS:([^,\s]+)/', $i['extensions']['subjectAltName'] ?? '', $k); $names = implode(', ', array_slice($k[1] ?: array((string) ($i['subject']['CN'] ?? '')), 0, 4)); if (($i['validTo_time_t'] ?? PHP_INT_MAX) < time()) { $names .= '|expired'; } }
+  $ip = function (bool $r) use ($fp): string { return (string) preg_replace('/:\d+$/', '', (string) stream_socket_get_name($fp, $r)); }; $far = $ip(true);
+  return array('ok' => true, 'fp' => $fp, 'names' => $names, 'same' => $far !== '' && ($far === $ip(false) || strpos($far, '127.') === 0 || $far === '[::1]'));
+}
 /** Envoi SMTP minimal (sans dépendance externe). */
 function mq_smtp_send(array $c, string $to, string $subject, string $html, string $replyTo = ''): array
 {
@@ -23,17 +39,22 @@ function mq_smtp_send(array $c, string $to, string $subject, string $html, strin
     $secure = strtolower((string) $c['secure']);
     if ($host === '' || $port === 0) { return ['ok' => false, 'error' => 'smtp_not_configured']; }
 
-    $remote = ($secure === 'ssl' ? 'ssl://' : '') . $host . ':' . $port;
-    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true]]);
-    $fp = @stream_socket_client($remote, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $ctx);
-    if (!$fp) { return ['ok' => false, 'error' => 'connect:' . $errstr]; }
+    /* D'abord avec vérification du certificat. S'il est refusé, on lit son nom pour l'expliquer, et on ne
+       continue sans vérification que si l'administrateur l'a choisi ou si le serveur est cette machine. */
+    $try = mq_smtp_open($host, $port, $secure, empty($c['anyCert']));
+    if (!$try['ok'] && $try['error'] === 'cert' && empty($c['anyCert'])) {
+        $t2 = mq_smtp_open($host, $port, $secure, false);
+        if ($t2['ok'] && $t2['same']) { $try = $t2; } elseif ($t2['ok']) { @fclose($t2['fp']); return ['ok' => false, 'error' => 'cert:' . $t2['names']]; } else { $try = $t2; }
+    }
+    if (!$try['ok']) { return ['ok' => false, 'error' => $try['error'] . (empty($try['detail']) ? '' : ':' . $try['detail'])]; }
+    $fp = $try['fp'];
     stream_set_timeout($fp, 12);
 
     $read = function () use ($fp): string {
         $out = '';
         while (($line = fgets($fp, 1024)) !== false) {
             $out .= $line;
-            if (strlen($line) < 4 || $line[3] === ' ') { break; }
+            if (($line[3] ?? '') !== '-') { break; }
         }
         return $out;
     };
@@ -43,22 +64,6 @@ function mq_smtp_send(array $c, string $to, string $subject, string $html, strin
         $code = (int) substr(trim($r), 0, 3);
         return [in_array($code, $expect, true), $code, $r];
     };
-
-    $banner = $read();
-    if ((int) substr(trim($banner), 0, 3) !== 220) { fclose($fp); return ['ok' => false, 'error' => 'banner']; }
-
-    $ehloHost = $_SERVER['SERVER_NAME'] ?? 'marqivo.ma';
-    [$ok] = $cmd('EHLO ' . $ehloHost, [250]);
-    if (!$ok) { $cmd('HELO ' . $ehloHost, [250]); }
-
-    if ($secure === 'tls') {
-        [$ok] = $cmd('STARTTLS', [220]);
-        if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'starttls']; }
-        $crypto = STREAM_CRYPTO_METHOD_TLS_CLIENT;
-        if (defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')) { $crypto |= STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT; }
-        if (!@stream_socket_enable_crypto($fp, true, $crypto)) { fclose($fp); return ['ok' => false, 'error' => 'crypto']; }
-        $cmd('EHLO ' . $ehloHost, [250]);
-    }
 
     if (trim((string) $c['user']) !== '') {
         [$ok] = $cmd('AUTH LOGIN', [334]);
