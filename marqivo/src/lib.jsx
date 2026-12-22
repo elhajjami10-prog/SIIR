@@ -49,9 +49,11 @@ const ERR = {
 };
 export const errText = (e) => { const m = ERR[e?.code]; if (!m && !(e instanceof ApiError)) console.error(e); return m ? T(...m) : T('Le serveur n’a pas pu répondre. Réessayez dans un instant.', 'The server could not respond. Try again in a moment.'); };
 export async function boot() {
-  try { const b = await api('boot'); set({ listings: b.listings, trips: b.trips, settings: b.settings, ready: true, demo: false }); }
-  catch {
-    set({ demo: true, ready: true, session: {}, listings: seedListings.map((l) => ({ ...l, taken: {}, reviews: [], reviewCount: 0, rating: null })), settings: { serviceRate: 5, touristTax: 25, rates: { EUR: 10.8, USD: 9.3, GBP: 12.4 }, announcements: [], contact: {}, hero: {}, heroSub: {}, banner: {}, heroImage: {} },
+  try { const b = await api('boot'); set({ down: '', listings: b.listings, trips: b.trips, settings: b.settings, ready: true, demo: false }); }
+  catch (e) {
+    /* Hors aperçu, on ne montre jamais le catalogue d'exemple à la place d'un serveur en panne. */
+    if (!window.MQ_PREVIEW) { set({ ready: true, down: errText(e), listings: [], trips: [], settings: {}, session: {} }); return; }
+    set({ demo: true, ready: true, session: {}, listings: seedListings.map((l) => ({ ...l, taken: {}, reviews: [], reviewCount: 0, rating: null })), settings: { serviceRate: 5, touristTax: 25, rates: { EUR: 10.8, USD: 9.3, GBP: 12.4 }, announcements: [], contact: {}, hero: {}, heroSub: {}, banner: { fr: 'Aperçu : catalogue d’exemple. Réserver ou se connecter demande le site installé.', en: 'Preview: sample catalogue. Booking and logging in need the installed site.' }, heroImage: {} },
       trips: [{ id: 'apercu-maroc', title: 'Le Maroc, à découvrir ensemble', titleEn: 'Discover Morocco, together', description: 'Excursions et voyages organisés au Maroc : petits groupes, guides locaux et hébergements de caractère.', descriptionEn: 'Excursions and organised trips in Morocco: small groups, local guides and characterful stays.', content: 'Des médinas de Fès aux dunes de Merzouga, nos voyages organisés réunissent petits groupes, guides locaux et hébergements de caractère.', contentEn: 'From the medinas of Fes to the dunes of Merzouga, our trips bring together small groups, local guides and characterful stays.', format: 'voyage', start: '', end: '', price: null, capacity: null, featured: true, published: true, sample: true, images: ['atlas_2', 'merzouga_2', 'chaouen_2'] }] });
   }
 }
@@ -68,7 +70,7 @@ export const CANCEL = { flexible: ['Flexible', 'Flexible', 'Annulation sans frai
 export const lab = (map, k) => (map[k] ? T(map[k][0], map[k][1]) : k);
 export const STATUS = { new: ['En attente', 'Pending'], confirmed: ['Confirmée', 'Confirmed'], cancelled: ['Annulée', 'Cancelled'], received: ['Reçue', 'Received'], draft: ['Brouillon', 'Draft'], pending: ['À valider', 'Under review'], published: ['En ligne', 'Online'], suspended: ['Suspendue', 'Suspended'], approved: ['Validé', 'Approved'], rejected: ['Refusé', 'Rejected'], blocked: ['Bloqué', 'Blocked'], open: ['Répondu', 'Answered'], closed: ['Clos', 'Closed'] };
 export const countryName = (c) => { if (c === 'OTHER') return T('Autre pays', 'Other country'); try { return new Intl.DisplayNames([S.lang], { type: 'region' }).of(c); } catch { return c; } };
-export const photo = (p, sm) => (!p ? '' : p.startsWith('media:') ? URL_ + 'media&id=' + p.slice(6) : p.startsWith('https:') ? p : `assets/img/${sm ? 'sm/' : ''}${p}.jpg`);
+export const photo = (p, sm) => (!p ? '' : p.startsWith('media:') ? URL_ + 'media&id=' + p.slice(6) : p.startsWith('https:') ? p : window.MQ_PREVIEW ? window.MQ_PREVIEW[p] : `assets/img/${sm ? 'sm/' : ''}${p}.jpg`);
 export const alt = (p) => L(media[p]?.alt);
 
 /* ---------- Dates et montants ---------- */
