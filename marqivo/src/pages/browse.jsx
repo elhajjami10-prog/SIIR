@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { S, T, L, useS, api, cities, cityOf, cityName, TYPES, AMEN, CANCEL, VEH, lab, photo, alt, money, minPrice, maxGuests, fits, roomLeft, quote, nights, addDays, fdate, readSearch, searchStr, tab, go, swap, plural, uid, toast } from '../lib.jsx';
+import { S, T, L, useS, api, cities, cityOf, cityName, TYPES, AMEN, CANCEL, VEH, lab, photo, alt, money, minPrice, maxGuests, fits, roomLeft, quote, nights, addDays, fdate, readSearch, searchStr, tab, go, swap, plural, uid, toast, actIn } from '../lib.jsx';
 import { SearchDock, Card, Btn, Icon, Pic, Empty, Pop, Field, Check, Rating, Fav, Cal, GuestSteps, Lightbox, Stepper, useAction, Note, datesLabel, guestsLabel, Modal } from '../ui.jsx';
-import { Reveal } from '../home.jsx';
+import { Reveal } from '../home.jsx'; import { ActCard } from './activities.jsx';
 
 export function Search({ q }) {
   useS(); const s = readSearch(q), [d, setD] = useState(s), types = (q.get('type') || '').split(',').filter(Boolean), am = (q.get('am') || '').split(',').filter(Boolean), max = +q.get('max') || 0, sort = q.get('sort') || 'reco', [filt, setF] = useState(false);
@@ -50,6 +50,7 @@ export function Destination({ id }) {
     <section class="wrap sec"><h2>{T('À voir', 'What to see')}</h2><div class="sights">{c.sights.map((x, i) => <Reveal key={i} as="figure"><Pic p={x.img} sm /><figcaption><b>{L(x.name)}</b>{L(x.note)}</figcaption></Reveal>)}</div></section>
     <section class="wrap sec days"><h2>{T('Le programme, jour après jour', 'The plan, day by day')}</h2><ol>{c.days.map((d, i) => <li key={i}><b class="num">{i + 1}</b><ul>{(d[S.lang] || d.fr).map((x) => <li key={x}>{x}</li>)}</ul></li>)}</ol><Btn kind="line" to={'assistant?route=' + id}>{T('L’adapter à mon voyage', 'Adapt it to my trip')}</Btn></section>
     {list.length > 0 && <section class="wrap sec"><div class="sec-h"><h2>{T('Dormir à ', 'Stay in ')}{L(c.name)}</h2><a class="more" href={'#/search?city=' + id}>{T('Tout voir', 'See all')}<Icon n="arrow" s={18} /></a></div><div class="cards slide">{list.slice(0, 8).map((l) => <Card key={l.id} l={l} />)}</div></section>}
+    {S.activities.some((a) => actIn(a, id)) && <section class="wrap sec"><h2>{T('Activités avec un guide', 'Activities with a guide')}</h2><div class="acts">{S.activities.filter((a) => actIn(a, id)).slice(0, 6).map((a) => <ActCard key={a.id} a={a} />)}</div></section>}
     <section class="wrap sec"><h2>{T('Pas loin', 'Nearby')}</h2><div class="nears">{near.map((x) => <a key={x.id} href={'#/destination/' + x.id} style={{ '--pig': x.pig }}><Pic p={x.img} sm /><b class="dn">{L(x.name)}</b></a>)}</div></section></div>;
 }
 

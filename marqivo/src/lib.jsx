@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
-import places from './data/places.json';
+import places from '../public/api/seed/places.json';
 import media from './data/media.json';
 import seedListings from '../public/api/seed/listings.json';
+import seedActs from '../public/api/seed/activities.json';
 import transfer from '../public/api/seed/transfer.json';
 
 /* ---------- Mémoire du navigateur (préférences seulement, jamais de compte) ---------- */
@@ -10,7 +11,7 @@ export const store = box(() => localStorage), tab = box(() => sessionStorage);
 
 /* ---------- État partagé ---------- */
 const subs = new Set(); let ver = 0;
-export const S = { lang: store.get('lang', (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'), cur: store.get('cur', 'MAD'), favs: store.get('favs', []), listings: [], trips: [], settings: {}, session: {}, demo: false, ready: false, toast: null };
+export const S = { lang: store.get('lang', (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'), cur: store.get('cur', 'MAD'), favs: store.get('favs', []), listings: [], trips: [], activities: [], settings: {}, session: {}, demo: false, ready: false, toast: null };
 export const set = (o) => { Object.assign(S, o); ver++; subs.forEach((f) => f()); };
 export const useS = () => { const [, f] = useState(0), seen = useRef(ver); useEffect(() => { const g = () => f((n) => n + 1); subs.add(g); if (seen.current !== ver) g(); /* un changement a pu arriver avant l'abonnement */ return () => subs.delete(g); }, []); return S; };
 export const T = (fr, en) => (S.lang === 'en' ? en ?? fr : fr);
@@ -45,15 +46,17 @@ const ERR = {
   rate_limit: ['Trop de tentatives. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], too_late: ['Le séjour a commencé : contactez directement l’établissement.', 'The stay has started: contact the property directly.'], trip_unavailable: ['Ce voyage n’est plus ouvert.', 'This trip is no longer open.'],
   edit_conflict: ['Quelqu’un a modifié ce voyage entre-temps. Rechargez avant d’enregistrer.', 'Someone else edited this trip. Reload before saving.'], image_required: ['Ajoutez au moins une photo avant de publier.', 'Add at least one photo before publishing.'], invalid_image: ['Image illisible. Utilisez un fichier JPG, PNG ou WebP.', 'Unreadable image. Use a JPG, PNG or WebP file.'], image_too_large: ['Image trop lourde.', 'Image too large.'],
   desc_short: ['La description doit faire au moins 40 caractères.', 'The description needs at least 40 characters.'], amenities_required: ['Choisissez au moins un équipement.', 'Choose at least one amenity.'], rooms_required: ['Ajoutez au moins une chambre avec son tarif.', 'Add at least one room with its rate.'], invalid_url: ['Le lien doit commencer par https://', 'The link must start with https://'], listing_incomplete: ['Fiche incomplète : description, équipements et chambres sont nécessaires.', 'Incomplete listing: description, amenities and rooms are needed.'],
+  price_order: ['Le prix maximum doit dépasser le prix de départ.', 'The maximum price must exceed the starting price.'],
+  activity_unavailable: ['Cette activité n’est plus proposée.', 'This activity is no longer offered.'], ai_key_format: ['Une clé Claude commence par sk-ant-', 'A Claude key starts with sk-ant-'],
   has_listings: ['Supprimez ou réattribuez d’abord les fiches de ce partenaire.', 'Delete or reassign this partner’s listings first.'], listing_suspended: ['Cette fiche est suspendue par MARQIVO.', 'This listing is suspended by MARQIVO.'], admin_setup_required: ['Le compte administrateur n’est pas encore créé.', 'The administrator account has not been created yet.'], storage_not_writable: ['Le serveur ne peut pas écrire ses données. Voir le guide d’installation.', 'The server cannot write its data. See the installation guide.'],
 };
 export const errText = (e) => { const m = ERR[e?.code]; if (!m && !(e instanceof ApiError)) console.error(e); return m ? T(...m) : T('Le serveur n’a pas pu répondre. Réessayez dans un instant.', 'The server could not respond. Try again in a moment.'); };
 export async function boot() {
-  try { const b = await api('boot'); set({ down: '', listings: b.listings, trips: b.trips, settings: b.settings, ready: true, demo: false }); }
+  try { const b = await api('boot'); set({ down: '', listings: b.listings, trips: b.trips, activities: b.activities || [], settings: b.settings, ready: true, demo: false }); }
   catch (e) {
     /* Hors aperçu, on ne montre jamais le catalogue d'exemple à la place d'un serveur en panne. */
-    if (!window.MQ_PREVIEW) { set({ ready: true, down: errText(e), listings: [], trips: [], settings: {}, session: {} }); return; }
-    set({ demo: true, ready: true, session: {}, listings: seedListings.map((l) => ({ ...l, taken: {}, reviews: [], reviewCount: 0, rating: null })), settings: { serviceRate: 5, touristTax: 25, rates: { EUR: 10.8, USD: 9.3, GBP: 12.4 }, announcements: [], contact: {}, hero: {}, heroSub: {}, banner: { fr: 'Aperçu : catalogue d’exemple. Réserver ou se connecter demande le site installé.', en: 'Preview: sample catalogue. Booking and logging in need the installed site.' }, heroImage: {} },
+    if (!window.MQ_PREVIEW) { set({ ready: true, down: errText(e), listings: [], trips: [], activities: [], settings: {}, session: {} }); return; }
+    set({ demo: true, ready: true, activities: seedActs, session: {}, listings: seedListings.map((l) => ({ ...l, taken: {}, reviews: [], reviewCount: 0, rating: null })), settings: { serviceRate: 5, touristTax: 25, rates: { EUR: 10.8, USD: 9.3, GBP: 12.4 }, announcements: [], contact: {}, hero: {}, heroSub: {}, banner: { fr: 'Aperçu : catalogue d’exemple. Réserver ou se connecter demande le site installé.', en: 'Preview: sample catalogue. Booking and logging in need the installed site.' }, heroImage: {} },
       trips: [{ id: 'apercu-maroc', title: 'Le Maroc, à découvrir ensemble', titleEn: 'Discover Morocco, together', description: 'Excursions et voyages organisés au Maroc : petits groupes, guides locaux et hébergements de caractère.', descriptionEn: 'Excursions and organised trips in Morocco: small groups, local guides and characterful stays.', content: 'Des médinas de Fès aux dunes de Merzouga, nos voyages organisés réunissent petits groupes, guides locaux et hébergements de caractère.', contentEn: 'From the medinas of Fes to the dunes of Merzouga, our trips bring together small groups, local guides and characterful stays.', format: 'voyage', start: '', end: '', price: null, capacity: null, featured: true, published: true, sample: true, images: ['atlas_2', 'merzouga_2', 'chaouen_2'] }] });
   }
 }
@@ -65,6 +68,8 @@ export const cities = places.destinations.map((d) => ({ ...d, pig: PIG[d.id] }))
 export const airports = places.airports, countries = places.countries, TR = transfer, credits = media;
 export const TYPES = { riad: ['Riad', 'Riad'], hotel: ['Hôtel', 'Hotel'], guesthouse: ['Maison d’hôtes', 'Guesthouse'], villa: ['Villa', 'Villa'], apartment: ['Appartement', 'Apartment'], hostel: ['Auberge', 'Hostel'], resort: ['Resort', 'Resort'], ecolodge: ['Écolodge', 'Ecolodge'], other: ['Autre', 'Other'] };
 export const AMEN = { wifi: ['Wi-Fi', 'Wi-Fi'], pool: ['Piscine', 'Pool'], ac: ['Climatisation', 'Air conditioning'], parking: ['Parking', 'Parking'], breakfast: ['Petit-déjeuner', 'Breakfast'], kitchen: ['Cuisine', 'Kitchen'], family: ['Familles bienvenues', 'Family friendly'], transfer: ['Transfert aéroport', 'Airport transfer'], terrace: ['Terrasse', 'Terrace'], hammam: ['Hammam', 'Hammam'], restaurant: ['Restaurant', 'Restaurant'], gym: ['Salle de sport', 'Gym'], spa: ['Spa', 'Spa'], seaview: ['Vue mer', 'Sea view'], desk: ['Espace de travail', 'Workspace'] };
+export const THEMES = { culture: ['Culture et médina', 'Culture and medina'], food: ['Cuisine', 'Food'], craft: ['Artisanat', 'Crafts'], desert: ['Désert', 'Desert'], nature: ['Nature et randonnée', 'Nature and hiking'], adventure: ['Aventure', 'Adventure'], wellness: ['Bien-être', 'Wellness'], daytrip: ['Excursion à la journée', 'Day trip'], multiday: ['Excursion de plusieurs jours', 'Multi-day trip'] };
+export const actIn = (a, id) => a.city === id || !!a.visits?.includes(id);
 export const VEH = { standard: ['Berline', 'Sedan'], comfort: ['Berline confort', 'Comfort sedan'], minivan: ['Minivan', 'Minivan'], premium: ['Premium', 'Premium'] };
 export const CANCEL = { flexible: ['Flexible', 'Flexible', 'Annulation sans frais jusqu’à 2 jours avant l’arrivée.', 'Free cancellation up to 2 days before arrival.'], moderate: ['Modérée', 'Moderate', 'Sans frais jusqu’à 7 jours avant l’arrivée, puis 50 % du séjour.', 'Free up to 7 days before arrival, then 50% of the stay.'], strict: ['Stricte', 'Strict', 'Sans frais jusqu’à 14 jours avant l’arrivée, puis séjour dû.', 'Free up to 14 days before arrival, then the stay is due.'] };
 export const lab = (map, k) => (map[k] ? T(map[k][0], map[k][1]) : k);

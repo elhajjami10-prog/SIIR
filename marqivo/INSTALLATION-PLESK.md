@@ -4,12 +4,29 @@ Comptez une dizaine de minutes. Le nouveau site remplace les fichiers de l'ancie
 
 1. **Sauvegarder.** Dans Plesk, ouvrez *Fichiers*, sélectionnez tout le contenu de `httpdocs`, puis *Archiver*. Téléchargez l'archive obtenue.
 2. **Garder les données.** Ne supprimez pas les dossiers `App_Data`, `marqivo-data` et `marqivo-private` : ils contiennent vos réservations. Le nouveau site les relit au premier démarrage.
-3. **Déposer.** Envoyez `marqivo-site.zip` dans `httpdocs`, puis *Extraire les fichiers* en acceptant de remplacer les fichiers existants. `index.html` doit se trouver directement dans `httpdocs`. **Supprimez ensuite `marqivo-site.zip` du serveur** : il contient les coordonnées des partenaires, et tout le monde pourrait le télécharger.
+3. **Déposer.** Envoyez `marqivo-site-v3.zip` dans `httpdocs`, puis *Extraire les fichiers* en acceptant de remplacer les fichiers existants. `index.html` doit se trouver directement dans `httpdocs`. **Supprimez ensuite `marqivo-site-v3.zip` du serveur** : il contient les coordonnées des partenaires, et tout le monde pourrait le télécharger.
 4. **Vérifier.** Ouvrez `https://marqivo.ma/`, puis `https://marqivo.ma/api/index.php?r=state`, qui doit répondre `{"ok":true,...}`.
 5. **Entrer dans l'administration tout de suite.** Ouvrez `https://marqivo.ma/#/admin`. Si l'ancien compte est retrouvé, il fonctionne avec le même mot de passe. Sinon, la page propose de créer le compte : faites-le aussitôt, car la première personne qui remplit ce formulaire devient administratrice.
 6. **Régler les e-mails.** *Réglages*, *Envoi des e-mails* : indiquez le serveur SMTP de votre boîte, envoyez-vous un test.
 7. **Reprendre l'ancien navigateur.** Si vous administriez l'ancien site sur cet ordinateur, *Réglages*, *Données* propose de récupérer les partenaires et fiches qui y étaient restés.
 8. **Donner les accès.** *Partenaires*, *Donner l'accès* : lien personnel à copier, à envoyer par WhatsApp ou par e-mail.
+
+## Mettre à jour un site déjà installé
+
+Refaites seulement les étapes 1 et 3. Vos réservations, partenaires, fiches et réglages restent en place ; les activités de Fès s'ajoutent toutes seules à la première ouverture. Si une ancienne archive (`marqivo-site.zip`) est encore dans `httpdocs`, supprimez-la aussi.
+
+## Activer Marqilligent
+
+Sans clé, le conseiller compose déjà des séjours à partir du catalogue. Pour qu'il comprenne tout et réponde librement :
+
+1. Créez un compte sur `platform.claude.com`, ajoutez un moyen de paiement, puis une clé dans *API keys*.
+2. Dans *Réglages*, *Marqilligent*, collez la clé et choisissez *Enregistrer et tester*.
+
+La clé reste sur votre serveur et n'est jamais affichée. Le nombre de réponses par jour est plafonné, vous choisissez la limite. Les messages des voyageurs sont traités par Anthropic, ce que la page de confidentialité indique.
+
+## Qui reçoit les réservations
+
+*Réglages*, *Demandes de réservation* : l'établissement reçoit la demande tout de suite, ou seulement après votre accord.
 
 ## Si quelque chose bloque
 

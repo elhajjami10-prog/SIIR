@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 function default_settings(): array {
-  return array('serviceRate' => 5, 'touristTax' => 25, 'commission' => 15, 'costRate' => 22, 'cityCommission' => array(),
+  return array('relay' => 'direct', 'serviceRate' => 5, 'touristTax' => 25, 'commission' => 15, 'costRate' => 22, 'cityCommission' => array(),
     'rates' => array('EUR' => 10.8, 'USD' => 9.3, 'GBP' => 12.4),
     'banner' => array('fr' => '', 'en' => ''), 'hero' => array('fr' => '', 'en' => ''), 'heroSub' => array('fr' => '', 'en' => ''),
     'heroImage' => array('image' => '', 'captionFr' => '', 'captionEn' => '', 'credit' => ''),
@@ -29,6 +29,7 @@ function legacy(string $name): array {
   return array();
 }
 function bootstrap_data(): void {
+  seed_activities();
   if (is_file(data_dir() . '/v2-meta.php')) { return; }
   lock();
   if (is_file(data_dir() . '/v2-meta.php')) { unlock(); return; }
@@ -168,7 +169,7 @@ function build_booking(array $in): array {
 }
 /* Ce que voit le voyageur : l'adresse n'est donnée qu'après réservation. */
 function guest_booking(array $b): array {
-  unset($b['commissionRate'], $b['note'], $b['read'], $b['mailGuest'], $b['mailTeam'], $b['history'], $b['partnerId'], $b['requestId'], $b['estEmail']);
+  unset($b['commissionRate'], $b['note'], $b['read'], $b['mailGuest'], $b['mailTeam'], $b['history'], $b['partnerId'], $b['requestId'], $b['estEmail'], $b['mailHost'], $b['held'], $b['pNew']);
   $l = load('listings')[$b['listingId']] ?? null; if ($l) { $b['slug'] = $l['slug']; $b['photo'] = $l['photos'][0] ?? ''; $b['address'] = $l['address']; $b['estPhone'] = $l['phone']; $b['checkinTime'] = $l['checkin']; }
   $b['reviewed'] = false; foreach (load('reviews') as $r) { if ($r['ref'] === $b['ref']) { $b['reviewed'] = true; } }
   return $b;

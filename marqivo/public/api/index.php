@@ -5,12 +5,14 @@ ob_start();
 require __DIR__ . '/core.php';
 require __DIR__ . '/domain.php';
 require __DIR__ . '/mail.php';
+require __DIR__ . '/activities.php';
+require __DIR__ . '/agent.php';
 
 function session_info(): array {
   $g = current_user('guest'); $p = current_user('partner');
   return array('csrf' => $_SESSION['csrf'], 'guest' => $g ? public_user($g) : null, 'partner' => $p ? public_user($p) : null, 'admin' => !empty($_SESSION['admin']));
 }
-function public_settings(): array { $s = settings(); return array('serviceRate' => $s['serviceRate'], 'touristTax' => $s['touristTax'], 'rates' => $s['rates'], 'banner' => $s['banner'], 'hero' => $s['hero'], 'heroSub' => $s['heroSub'], 'heroImage' => $s['heroImage'], 'contact' => $s['contact'], 'announcements' => array_values(array_filter($s['announcements'], function ($a) { return !empty($a['on']); }))); }
+function public_settings(): array { $s = settings(); return array('ai' => ai_on(), 'serviceRate' => $s['serviceRate'], 'touristTax' => $s['touristTax'], 'rates' => $s['rates'], 'banner' => $s['banner'], 'hero' => $s['hero'], 'heroSub' => $s['heroSub'], 'heroImage' => $s['heroImage'], 'contact' => $s['contact'], 'announcements' => array_values(array_filter($s['announcements'], function ($a) { return !empty($a['on']); }))); }
 function my_messages(string $id): array { return array_values(array_filter(load('messages'), function ($m) use ($id) { return ($m['fromId'] ?? '') === $id; })); }
 function sorted(array $l, string $k): array { $l = array_values($l); usort($l, function ($a, $b) use ($k) { return strcmp((string) ($b[$k] ?? ''), (string) ($a[$k] ?? '')); }); return $l; }
 function log_in(string $kind, string $id): void { session_regenerate_id(true); $_SESSION[$kind] = $id; $_SESSION['csrf'] = bin2hex(random_bytes(24)); if ($kind === 'admin') { $_SESSION['admin_until'] = time() + 7200; } }
@@ -32,7 +34,7 @@ function set_booking(string $ref, callable $fn): array { $all = load('bookings')
 
 /* ---------- Lecture ---------- */
 $GET = array(
-  'boot' => function () { return array('settings' => public_settings(), 'listings' => public_listings(), 'trips' => array_values(array_filter(load('trips'), function ($t) { return !empty($t['published']); })), 'session' => session_info()); },
+  'boot' => function () { return array('settings' => public_settings(), 'listings' => public_listings(), 'trips' => array_values(array_filter(load('trips'), function ($t) { return !empty($t['published']); })), 'activities' => public_activities(), 'session' => session_info()); },
   'me' => function () {
     $g = need_user('guest'); $f = function ($x) use ($g) { return ($x['owner'] ?? '') === $g['id']; };
     return array('bookings' => sorted(array_map('guest_booking', array_filter(load('bookings'), $f)), 'receivedAt'), 'transfers' => sorted(array_filter(load('transfers'), $f), 'createdAt'), 'messages' => sorted(my_messages($g['id']), 'createdAt'));
@@ -40,15 +42,15 @@ $GET = array(
   'host' => function () {
     $p = need_user('partner'); $mine = array_filter(load('listings'), function ($l) use ($p) { return $l['owner'] === $p['id']; });
     foreach ($mine as &$l) { $l['live'] = listing_live($l); } unset($l); $s = settings();
-    $b = array_map(function ($b) { unset($b['note'], $b['requestId'], $b['mailGuest'], $b['mailTeam']); return $b; }, array_filter(load('bookings'), function ($b) use ($p) { return ($b['partnerId'] ?? '') === $p['id']; }));
+    $b = array_map(function ($b) { unset($b['note'], $b['requestId'], $b['mailGuest'], $b['mailTeam'], $b['mailHost'], $b['held']); return $b; }, array_filter(load('bookings'), function ($b) use ($p) { return ($b['partnerId'] ?? '') === $p['id'] && empty($b['held']); }));
     return array('partner' => public_user($p), 'listings' => sorted($mine, 'createdAt'), 'bookings' => sorted($b, 'receivedAt'), 'messages' => sorted(my_messages($p['id']), 'createdAt'), 'commission' => $s['commission']);
   },
   'admin' => function () {
-    need_admin(); $c = mail_config(); $c['hasPass'] = $c['pass'] !== ''; unset($c['pass']);
+    need_admin(); $ai = ai_config(); $ai['hasKey'] = $ai['key'] !== ''; unset($ai['key']); $ai['used'] = ai_used(); $c = mail_config(); $c['hasPass'] = $c['pass'] !== ''; unset($c['pass']);
     $u = function (string $col) { $o = array(); foreach (load($col) as $x) { $x2 = public_user($x); $x2['active'] = !empty($x['hash']); $o[] = $x2; } return sorted($o, 'createdAt'); };
     $ls = load('listings'); foreach ($ls as &$l) { $l['live'] = listing_live($l); } unset($l);
     return array('settings' => settings(), 'listings' => sorted($ls, 'createdAt'), 'partners' => $u('partners'), 'guests' => $u('guests'), 'bookings' => sorted(load('bookings'), 'receivedAt'), 'transfers' => sorted(load('transfers'), 'createdAt'),
-      'messages' => sorted(load('messages'), 'createdAt'), 'reviews' => sorted(load('reviews'), 'at'), 'trips' => array_values(load('trips')), 'registrations' => sorted(load('registrations'), 'createdAt'), 'mail' => $c, 'adminEmail' => load('admin')['email'] ?? '', 'meta' => load('meta'), 'php' => PHP_VERSION);
+      'messages' => sorted(load('messages'), 'createdAt'), 'reviews' => sorted(load('reviews'), 'at'), 'trips' => array_values(load('trips')), 'registrations' => sorted(load('registrations'), 'createdAt'), 'activities' => array_values(load('activities')), 'activityRequests' => sorted(load('activity-requests'), 'createdAt'), 'ai' => $ai, 'mail' => $c, 'adminEmail' => load('admin')['email'] ?? '', 'meta' => load('meta'), 'php' => PHP_VERSION);
   },
   'state' => function () { return array('needsSetup' => empty(load('admin')['hash']), 'session' => session_info()); },
 );
@@ -59,20 +61,20 @@ $POST = array(
     rate('booking', 30); $rid = line_in($in, 'requestId', 80, true); $all = load('bookings');
     foreach ($all as $x) { if (($x['requestId'] ?? '') === $rid) { return array('booking' => guest_booking($x)); } }
     if (($in['terms'] ?? false) !== true) { fail('consent_required', 400, array('field' => 'terms')); }
-    $b = build_booking($in); $b['requestId'] = $rid; $all[$b['ref']] = $b; save('bookings', $all); $pub = guest_booking($b); $est = load('listings')[$b['listingId']]['email'] ?? '';
+    $b = build_booking($in); $b['requestId'] = $rid; $b['held'] = settings()['relay'] === 'review' && $b['partnerId'] !== ''; $b['pNew'] = true; $all[$b['ref']] = $b; save('bookings', $all); $pub = guest_booking($b);
     unlock(); $en = $b['lang'] === 'en'; $rows = booking_rows($b, $en);
     $g = send_mail($b['guest']['email'], 'MARQIVO — ' . ($en ? 'booking request ' : 'demande de réservation ') . $b['ref'], mail_page($en ? 'We have your request' : 'Votre demande est enregistrée',
-      $en ? 'Hello ' . $b['guest']['first'] . ', your booking request has been sent to the property. We will email you as soon as it is confirmed.' : 'Bonjour ' . $b['guest']['first'] . ', votre demande de réservation a été transmise à l’établissement. Nous vous écrivons dès qu’elle est confirmée.', $rows, $en ? 'Payment is made directly at the property.' : 'Le paiement se règle directement auprès de l’établissement.', array($en ? 'Track my booking' : 'Suivre ma réservation', site_url() . '#/suivi')));
+      $en ? 'Hello ' . $b['guest']['first'] . ', ' . ($b['held'] ? 'we have received your booking request and are checking it with the property.' : 'your booking request has been sent to the property.') . ' We will email you as soon as it is confirmed.' : 'Bonjour ' . $b['guest']['first'] . ', ' . ($b['held'] ? 'nous avons bien reçu votre demande et la vérifions avec l’établissement.' : 'votre demande de réservation a été transmise à l’établissement.') . ' Nous vous écrivons dès qu’elle est confirmée.', $rows, $en ? 'Payment is made directly at the property.' : 'Le paiement se règle directement auprès de l’établissement.', array($en ? 'Track my booking' : 'Suivre ma réservation', site_url() . '#/suivi')));
     $adm = $rows + array('Client' => $b['guest']['first'] . ' ' . $b['guest']['last'], 'E-mail' => $b['guest']['email'], 'Téléphone' => $b['guest']['phone'], 'Demande' => $b['guest']['notes']);
-    $t = notify_team('Nouvelle réservation — ' . $b['estName'], mail_page('Nouvelle demande de réservation', $b['estName'], $adm, '', array('Ouvrir l’administration', site_url() . '#/admin/reservations')), $b['guest']['email']);
-    if ($est !== '') { send_mail($est, 'MARQIVO — nouvelle demande ' . $b['ref'], mail_page('Nouvelle demande de réservation', $b['estName'], $adm, '', array('Ouvrir mon espace', site_url() . '#/partenaire')), $b['guest']['email']); }
-    lock(); set_booking($b['ref'], function ($x) use ($g, $t) { $x['mailGuest'] = $g['ok'] ? gmdate('c') : 'err:' . $g['error']; $x['mailTeam'] = $t['ok'] ? gmdate('c') : 'err:' . $t['error']; return $x; });
+    $t = notify_team('Nouvelle réservation — ' . $b['estName'], mail_page($b['held'] ? 'Nouvelle demande à transmettre à l’établissement' : 'Nouvelle demande de réservation', $b['estName'], $adm, '', array('Ouvrir l’administration', site_url() . '#/admin/reservations')), $b['guest']['email']);
+    $h = $b['held'] ? null : tell_partner($b, 'Nouvelle demande de réservation');
+    lock(); set_booking($b['ref'], function ($x) use ($g, $t, $h) { if ($h) { $x['mailHost'] = $h['ok'] ? gmdate('c') : 'err:' . $h['error']; } $x['mailGuest'] = $g['ok'] ? gmdate('c') : 'err:' . $g['error']; $x['mailTeam'] = $t['ok'] ? gmdate('c') : 'err:' . $t['error']; return $x; });
     return array('booking' => $pub, 'mailed' => $g['ok']);
   },
   'booking-find' => function (array $in) { rate('find', 20); return array('booking' => guest_booking(load('bookings')[find_owned_booking($in)])); },
   'booking-cancel' => function (array $in) {
     $ref = find_owned_booking($in); if ((load('bookings')[$ref]['checkin'] ?? '') <= morocco_today()) { fail('too_late', 409); }
-    $b = set_booking($ref, function ($x) { $x['status'] = 'cancelled'; $x['cancelledBy'] = 'guest'; $x['read'] = false; return $x; }); $pub = guest_booking($b); unlock();
+    $b = set_booking($ref, function ($x) { $x['status'] = 'cancelled'; $x['cancelledBy'] = 'guest'; $x['read'] = false; $x['pNew'] = true; return $x; }); $pub = guest_booking($b); unlock(); if (empty($b['held'])) { tell_partner($b, 'Réservation annulée par le voyageur'); }
     notify_team('Annulation — ' . $ref, mail_page('Réservation annulée par le voyageur', $b['estName'], booking_rows($b, false))); return array('booking' => $pub);
   },
   'review' => function (array $in) {
@@ -97,6 +99,8 @@ $POST = array(
     $all[$r['id']] = $r; save('registrations', $all); unlock();
     notify_team('Inscription voyage — ' . $r['name'], mail_page('Nouvelle inscription', $t['title'], array('Référence' => $r['id'], 'Nom' => $r['name'], 'E-mail' => $r['email'], 'Téléphone' => $r['phone'], 'Personnes' => $n, 'Message' => $r['message'])), $r['email']); return array('ref' => $r['id']);
   },
+  'activity-request' => function (array $in) { return request_activity($in); },
+  'agent' => function (array $in) { return ai_chat($in); },
   'contact' => function (array $in) {
     rate('contact', 10); $g = current_user('guest'); $p = current_user('partner'); $u = $g ?: $p;
     $m = add_message($g ? 'guest' : ($p ? 'partner' : 'visitor'), $u['id'] ?? '', line_in($in, 'name', 120, true), email_in($in), $in); unlock();
@@ -157,10 +161,12 @@ $POST = array(
     $d = array(); foreach (array_slice(is_array($in['blocked'] ?? null) ? $in['blocked'] : array(), 0, 800) as $x) { if (is_date($x) && $x >= morocco_today()) { $d[$x] = 1; } } ksort($d); $l['blocked'] = array_keys($d); $all[$id] = $l; save('listings', $all); return array('blocked' => $l['blocked']);
   },
   'host-booking' => function (array $in) {
-    $p = need_user('partner'); $ref = line_in($in, 'ref', 40, true); if ((load('bookings')[$ref]['partnerId'] ?? '') !== $p['id']) { fail('not_found', 404); } $st = enum_in($in, 'status', array('confirmed', 'cancelled'));
+    $p = need_user('partner'); $ref = line_in($in, 'ref', 40, true); $x = load('bookings')[$ref] ?? array(); if (($x['partnerId'] ?? '') !== $p['id'] || !empty($x['held'])) { fail('not_found', 404); } $st = enum_in($in, 'status', array('confirmed', 'cancelled'));
     if ($st === 'confirmed' && load('bookings')[$ref]['status'] === 'cancelled') { fail('invalid_status', 409); }
-    $b = set_booking($ref, function ($x) use ($st) { $x['status'] = $st; $x['read'] = false; return $x; }); unlock(); mail_status($b); return array();
+    $b = set_booking($ref, function ($x) use ($st) { $x['status'] = $st; $x['read'] = false; $x['pNew'] = false; return $x; }); unlock(); mail_status($b);
+    notify_team(($st === 'confirmed' ? 'Confirmée' : 'Refusée') . ' par l’établissement — ' . $ref, mail_page($st === 'confirmed' ? 'L’établissement a confirmé' : 'L’établissement a refusé', $b['estName'], booking_rows($b, false), '', array('Ouvrir l’administration', site_url() . '#/admin/reservations'))); return array();
   },
+  'host-seen' => function (array $in) { $p = need_user('partner'); $all = load('bookings'); foreach ($all as &$b) { if (($b['partnerId'] ?? '') === $p['id'] && empty($b['held'])) { $b['pNew'] = false; } } unset($b); save('bookings', $all); return array(); },
   'host-message' => function (array $in) { $p = need_user('partner'); rate('contact', 10); add_message('partner', $p['id'], $p['company'], $p['email'], $in); return array(); },
 
   /* Administration */
@@ -185,11 +191,14 @@ $POST = array(
     if (!empty($in['email'])) { $r = send_mail($p['email'], 'MARQIVO — votre accès partenaire', mail_page('Bienvenue chez MARQIVO', "Bonjour,\n\nL’espace partenaire de « " . $p['company'] . " » est prêt. Choisissez votre mot de passe, puis complétez vos photos, vos chambres et vos tarifs.", array('Identifiant' => $p['email']), 'Ce lien est personnel et valable 14 jours.', array('Activer mon accès', $url))); $sent = $r['ok'] ? true : ($r['error'] ?? 'error'); } return array('url' => $url, 'sent' => $sent);
   },
   'admin-booking' => function (array $in) {
-    need_admin(); $ref = line_in($in, 'ref', 40, true); if (!empty($in['delete'])) { $all = load('bookings'); if (!isset($all[$ref])) { fail('not_found', 404); } unset($all[$ref]); save('bookings', $all); return array(); } $before = load('bookings')[$ref]['status'] ?? '';
-    $b = set_booking($ref, function ($x) use ($in) {
+    need_admin(); $ref = line_in($in, 'ref', 40, true); if (!empty($in['delete'])) { $all = load('bookings'); if (!isset($all[$ref])) { fail('not_found', 404); } unset($all[$ref]); save('bookings', $all); return array(); } $before = load('bookings')[$ref]['status'] ?? ''; $held = !empty(load('bookings')[$ref]['held']); $go = !empty($in['forward']) || ($in['status'] ?? '') === 'confirmed';
+    $b = set_booking($ref, function ($x) use ($in, $go) {
+      if ($go) { $x['held'] = false; } if ($go || isset($in['status'])) { $x['pNew'] = true; }
       if (isset($in['status'])) { $x['status'] = enum_in($in, 'status', array('new', 'confirmed', 'cancelled')); } if (isset($in['read'])) { $x['read'] = (bool) $in['read']; } if (isset($in['note'])) { $x['note'] = str_in($in, 'note', 1000); }
       if (isset($in['lodging']) && !empty($x['quote'])) { $s = settings(); $x['lodging'] = int_in($in, 'lodging', 0, 5000000); $x['service'] = (int) round($x['lodging'] * $s['serviceRate'] / 100); $x['tax'] = (int) round($s['touristTax'] * $x['adults'] * $x['nights']); $x['total'] = $x['lodging'] + $x['service'] + $x['tax'] + (int) ($x['transfer']['price'] ?? 0); $x['quote'] = $x['lodging'] === 0; } return $x; });
-    unlock(); if (isset($in['status']) && $before !== $b['status']) { mail_status($b); } return array('booking' => $b);
+    unlock(); $chg = isset($in['status']) && $before !== $b['status']; if ($chg) { mail_status($b); } $h = null;
+    if ($chg && $b['status'] === 'confirmed') { $h = tell_partner($b, 'Réservation confirmée par MARQIVO'); } elseif ($chg && $b['status'] === 'cancelled' && !$held) { $h = tell_partner($b, 'Réservation annulée par MARQIVO'); } elseif ($held && !empty($in['forward'])) { $h = tell_partner($b, 'Nouvelle demande de réservation'); }
+    if ($h) { lock(); $b = set_booking($ref, function ($x) use ($h) { $x['mailHost'] = $h['ok'] ? gmdate('c') : 'err:' . $h['error']; return $x; }); unlock(); } return array('booking' => $b);
   },
   'admin-transfer' => function (array $in) { need_admin(); $all = load('transfers'); $ref = line_in($in, 'ref', 40, true); if (!isset($all[$ref])) { fail('not_found', 404); } $all[$ref]['status'] = enum_in($in, 'status', array('new', 'confirmed', 'cancelled')); save('transfers', $all); return array(); },
   'admin-review' => function (array $in) { need_admin(); $all = load('reviews'); $id = line_in($in, 'id', 40, true); if (!isset($all[$id])) { fail('not_found', 404); } $all[$id]['status'] = enum_in($in, 'status', array('approved', 'rejected', 'pending')); save('reviews', $all); return array(); },
@@ -206,8 +215,15 @@ $POST = array(
     need_admin(); $all = load('registrations'); $id = line_in($in, 'id', 80, true); if (!isset($all[$id])) { fail('not_found', 404); } $st = enum_in($in, 'status', array('received', 'confirmed', 'cancelled'));
     if ($st === 'confirmed') { $cap = load('trips')[$all[$id]['tripId']]['capacity'] ?? null; if ($cap !== null) { $used = $all[$id]['persons']; foreach ($all as $x) { if ($x['tripId'] === $all[$id]['tripId'] && $x['status'] === 'confirmed' && $x['id'] !== $id) { $used += $x['persons']; } } if ($used > $cap) { fail('capacity_exceeded', 409); } } } $all[$id]['status'] = $st; save('registrations', $all); return array();
   },
+  'admin-activity' => function (array $in) { need_admin(); return save_activity($in); },
+  'admin-activity-request' => function (array $in) { need_admin(); return set_activity_request($in); },
+  'admin-ai' => function (array $in) {
+    need_admin(); $c = ai_config(); $c['enabled'] = !empty($in['enabled']); $c['model'] = enum_in($in, 'model', AI_MODELS); $c['daily'] = int_in($in, 'daily', 1, 10000); if (!empty($in['forget'])) { $c['key'] = ''; }
+    $k = line_in($in, 'key', 300); if ($k !== '') { if (!preg_match('/^sk-ant-[A-Za-z0-9_-]{10,}$/D', $k)) { fail('ai_key_format', 400, array('field' => 'key')); } $c['key'] = $k; } save('ai', $c); $t = null;
+    if (!empty($in['test'])) { if ($c['key'] === '') { fail('required', 400, array('field' => 'key')); } unlock(); @set_time_limit(110); $r = ai_ask(array(array('role' => 'user', 'content' => 'Deux jours à Fès, pour deux personnes.')), 'fr', $c); $t = isset($r['plan']) ? array('ok' => true, 'reply' => $r['plan']['reply'], 'days' => count($r['plan']['days'])) : array('ok' => false, 'error' => $r['error']); } return array('test' => $t);
+  },
   'admin-settings' => function (array $in) {
-    need_admin(); $s = settings();
+    need_admin(); $s = settings(); if (isset($in['relay'])) { $s['relay'] = enum_in($in, 'relay', array('direct', 'review')); }
     if (isset($in['fees'])) { $f = sub_in($in, 'fees'); $s['serviceRate'] = num_in($f, 'serviceRate', 0, 30); $s['touristTax'] = num_in($f, 'touristTax', 0, 200); $s['commission'] = num_in($f, 'commission', 0, 50); $s['costRate'] = num_in($f, 'costRate', 0, 80);
       $cc = array(); foreach (sub_in($f, 'cityCommission') as $c) { if (is_array($c)) { $cc[] = array('city' => line_in($c, 'city', 20, true), 'rate' => num_in($c, 'rate', 0, 50)); } } $s['cityCommission'] = $cc; $r = sub_in($f, 'rates'); foreach (array('EUR', 'USD', 'GBP') as $k) { $s['rates'][$k] = num_in($r, $k, 0.01, 1000); } }
     if (isset($in['content'])) { $c = sub_in($in, 'content'); $s['banner'] = bi_in($c, 'banner', 220); $s['hero'] = bi_in($c, 'hero', 90); $s['heroSub'] = bi_in($c, 'heroSub', 200); $k = sub_in($c, 'contact'); foreach ($s['contact'] as $n => $v) { $s['contact'][$n] = line_in($k, $n, 200); if (!in_array($n, array('email', 'phone', 'address'), true) && $s['contact'][$n] !== '' && strpos($s['contact'][$n], 'https://') !== 0) { fail('invalid_url', 400, array('field' => $n)); } }
@@ -226,6 +242,11 @@ $POST = array(
     foreach (sub_in($in, 'ests') as $e) { if (!is_array($e)) { continue; } $e['owner'] = $map[$e['owner'] ?? ''] ?? ''; if ($e['owner'] === '') { continue; } $e['district'] = array('fr' => $e['district'] ?? '', 'en' => ''); $e['id'] = ''; $e['status'] = ($e['status'] ?? '') === 'published' ? 'published' : 'draft'; try { $l = clean_listing($e, null, true); $all = load('listings'); $all[$l['id']] = $l; save('listings', $all); $n['listings']++; } catch (ApiStop $x) { /* fiche incomplète : ignorée */ } } return array('imported' => $n);
   },
 );
+/* L'établissement est prévenu à l'adresse de sa fiche, sinon à celle de son compte. */
+function tell_partner(array $b, string $title): array {
+  $to = load('listings')[$b['listingId']]['email'] ?? ''; if ($to === '') { $to = load('partners')[$b['partnerId'] ?? '']['email'] ?? ''; } if ($to === '') { return array('ok' => false, 'error' => 'no_address'); } $g = $b['guest'];
+  return send_mail($to, 'MARQIVO — ' . $title . ' ' . $b['ref'], mail_page($title, $b['estName'], booking_rows($b, false) + array('Client' => $g['first'] . ' ' . $g['last'], 'E-mail' => $g['email'], 'Téléphone' => $g['phone'] ?? '', 'Demande' => $g['notes'] ?? ''), '', array('Ouvrir mon espace', site_url() . '#/host/reservations')), $g['email']);
+}
 function mail_status(array $b): void {
   if (empty($b['guest']['email']) || !in_array($b['status'], array('confirmed', 'cancelled'), true)) { return; } $en = ($b['lang'] ?? 'fr') === 'en'; $ok = $b['status'] === 'confirmed';
   send_mail($b['guest']['email'], 'MARQIVO — ' . $b['ref'], mail_page($ok ? ($en ? 'Your booking is confirmed' : 'Votre réservation est confirmée') : ($en ? 'Your booking is cancelled' : 'Votre réservation est annulée'), $b['estName'], booking_rows($b, $en)));

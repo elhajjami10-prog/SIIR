@@ -10,5 +10,10 @@ Plateforme de réservation au Maroc : site public, espace partenaire et administ
 npm install
 npm run dev     # http://127.0.0.1:8080
 npm test        # API sur données jetables
-npm run zip     # marqivo-site.zip, à déposer dans httpdocs
+npm run zip     # marqivo-site-v3.zip, à déposer dans httpdocs
 ```
+
+## Activités et conseiller
+
+- `public/api/activities.php` : activités proposées par les guides. `seed/activities.json` et `seed/activity-notes.php` (détails privés) ne sont lus que si `v2-activities.php` n'existe pas encore.
+- `public/api/agent.php` : Marqilligent, par l'API Claude. La clé se saisit dans l'administration. `MQ_AI_URL` permet de viser un faux service pendant les tests. Sans clé, `src/pages/assistant.jsx` compose le séjour lui-même.
