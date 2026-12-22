@@ -10,7 +10,7 @@ Plateforme de réservation au Maroc : site public, espace partenaire et administ
 npm install
 npm run dev     # http://127.0.0.1:8080
 npm test        # API sur données jetables
-npm run zip     # marqivo-site-v3.zip, à déposer dans httpdocs
+npm run zip     # marqivo-site-v4.zip, à déposer dans httpdocs
 ```
 
 ## Activités et conseiller

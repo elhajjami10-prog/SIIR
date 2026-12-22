@@ -5,6 +5,16 @@ declare(strict_types=1);
 function mail_config(): array {
   return array_replace(array('enabled' => true, 'host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '', 'from' => 'contact@marqivo.ma', 'fromName' => 'MARQIVO', 'notify' => 'contact@marqivo.ma'), load('mail'));
 }
+function mail_word(string $s): string { if (!preg_match('/[^\x20-\x7e]/', $s)) { return $s; } return function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($s, 'UTF-8', 'B', "\r\n") : '=?UTF-8?B?' . base64_encode($s) . '?='; }
+/* En-têtes et corps complets : version texte, version HTML, lignes courtes, identifiant au nom du domaine. Les filtres anti-spam pénalisent leur absence. */
+function mail_mime(array $c, string $html, string $replyTo): array {
+  $from = trim((string) $c['from']); $name = trim((string) $c['fromName']) ?: 'MARQIVO'; $dom = substr((string) strrchr($from, '@'), 1) ?: 'marqivo.ma'; $cut = 'mq' . bin2hex(random_bytes(12));
+  $t = preg_replace(array('~<head.*?</head>~s', '~<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>~s', '~</td><td[^>]*>~', '~<br ?/?>|</(p|h1|tr)>~'), array('', '$2 : $1', ' : ', "\n"), $html);
+  $t = trim((string) preg_replace('/\n{3,}/', "\n\n", html_entity_decode(strip_tags((string) $t), ENT_QUOTES, 'UTF-8')));
+  $part = function (string $type, string $x) use ($cut): string { return '--' . $cut . "\r\nContent-Type: " . $type . "; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($x), 76, "\r\n"); };
+  $h = 'From: ' . (preg_match('/^[A-Za-z0-9 ]+$/D', $name) ? $name : mail_word($name)) . ' <' . $from . ">\r\n" . ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '') . 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . '@' . $dom . ">\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"" . $cut . '"';
+  return array($h, $part('text/plain', $t) . $part('text/html', $html) . '--' . $cut . '--');
+}
 /** Envoi SMTP minimal (sans dépendance externe). */
 function mq_smtp_send(array $c, string $to, string $subject, string $html, string $replyTo = ''): array
 {
@@ -66,19 +76,8 @@ function mq_smtp_send(array $c, string $to, string $subject, string $html, strin
     [$ok] = $cmd('DATA', [354]);
     if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'data']; }
 
-    $name = trim((string) $c['fromName']) !== '' ? (string) $c['fromName'] : 'MARQIVO';
-    $headers = 'From: =?UTF-8?B?' . base64_encode($name) . '?= <' . $from . ">\r\n" .
-        'To: <' . $to . ">\r\n" .
-        ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '') .
-        'Subject: =?UTF-8?B?' . base64_encode($subject) . "?=\r\n" .
-        'Date: ' . date('r') . "\r\n" .
-        'MIME-Version: 1.0' . "\r\n" .
-        'Content-Type: text/html; charset=UTF-8' . "\r\n" .
-        'Content-Transfer-Encoding: base64' . "\r\n" .
-        'Message-ID: <' . bin2hex(random_bytes(8)) . '@' . $ehloHost . '>' . "\r\n";
-
-    $body = chunk_split(base64_encode($html), 76, "\r\n");
-    fwrite($fp, $headers . "\r\n" . $body . ".\r\n");
+    [$headers, $body] = mail_mime($c, $html, $replyTo);
+    fwrite($fp, 'To: <' . $to . ">\r\nSubject: " . mail_word($subject) . "\r\n" . $headers . "\r\n\r\n" . $body . "\r\n.\r\n");
     $r = $read();
     $ok = (int) substr(trim($r), 0, 3) === 250;
     $cmd('QUIT', [221]);
@@ -93,8 +92,8 @@ function send_mail(string $to, string $subject, string $html, string $replyTo = 
   if (!filter_var($replyTo, FILTER_VALIDATE_EMAIL)) { $replyTo = ''; }
   $subject = (string) preg_replace('/[\r\n]+/', ' ', $subject);
   if (trim((string) $c['host']) !== '') { return mq_smtp_send($c, $to, $subject, $html, $replyTo); }
-  $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?" . base64_encode((string) $c['fromName']) . '?= <' . $c['from'] . ">\r\n" . ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '');
-  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $html, $h) ? array('ok' => true) : array('ok' => false, 'error' => 'mail_function');
+  @ini_set('sendmail_from', (string) $c['from']); list($h, $body) = mail_mime($c, $html, $replyTo);
+  return @mail($to, mail_word($subject), $body, $h) ? array('ok' => true) : array('ok' => false, 'error' => 'mail_function');
 }
 function notify_team(string $subject, string $html, string $replyTo = ''): array { $c = mail_config(); return send_mail((string) ($c['notify'] ?: $c['from']), $subject, $html, $replyTo); }
 
