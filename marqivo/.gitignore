@@ -1,0 +1,5 @@
+node_modules/
+dist/
+public/api/seed/partners.php
+__pycache__/
+marqivo-site.zip

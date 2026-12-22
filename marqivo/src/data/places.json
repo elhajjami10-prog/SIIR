@@ -1,0 +1,689 @@
+{
+ "destinations": [
+  {
+   "id": "marrakech",
+   "airport": "RAK",
+   "img": "koutoubia_0",
+   "name": {
+    "fr": "Marrakech",
+    "en": "Marrakesh"
+   },
+   "tagline": {
+    "fr": "La ville rouge",
+    "en": "The Red City"
+   },
+   "desc": {
+    "fr": "Souks, palais et riads autour de la place Jemaa el-Fna, avec l'Atlas en toile de fond.",
+    "en": "Souks, palaces and riads around Jemaa el-Fnaa square, with the Atlas on the horizon."
+   },
+   "lat": 31.63,
+   "lon": -7.99,
+   "ar": "مراكش",
+   "sights": [
+    {
+     "img": "jemaa_2",
+     "name": {
+      "fr": "Place Jemaa el-Fna",
+      "en": "Jemaa el-Fnaa square"
+     },
+     "note": {
+      "fr": "Le cœur animé de la médina, surtout en fin de journée.",
+      "en": "The lively heart of the medina, best in the late afternoon."
+     }
+    },
+    {
+     "img": "koutoubia_0",
+     "name": {
+      "fr": "Mosquée Koutoubia",
+      "en": "Koutoubia Mosque"
+     },
+     "note": {
+      "fr": "Son minaret est le repère de la ville (intérieur réservé aux fidèles).",
+      "en": "Its minaret is the city's landmark (interior reserved for worshippers)."
+     }
+    },
+    {
+     "img": "bahia_0",
+     "name": {
+      "fr": "Palais de la Bahia",
+      "en": "Bahia Palace"
+     },
+     "note": {
+      "fr": "Cours, jardins et plafonds peints du XIXe siècle.",
+      "en": "19th-century courtyards, gardens and painted ceilings."
+     }
+    },
+    {
+     "img": "villa_0",
+     "name": {
+      "fr": "Jardin Majorelle",
+      "en": "Majorelle Garden"
+     },
+     "note": {
+      "fr": "Jardin botanique et villa au bleu célèbre, à Guéliz.",
+      "en": "Botanical garden and its famous blue villa, in Gueliz."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Médina : souks et place Jemaa el-Fna",
+      "Palais de la Bahia",
+      "Coucher de soleil sur une terrasse"
+     ],
+     "en": [
+      "Medina: souks and Jemaa el-Fnaa",
+      "Bahia Palace",
+      "Sunset on a rooftop terrace"
+     ]
+    },
+    {
+     "fr": [
+      "Jardin Majorelle et quartier de Guéliz",
+      "Koutoubia et ses jardins",
+      "Hammam et dîner marocain"
+     ],
+     "en": [
+      "Majorelle Garden and Gueliz",
+      "Koutoubia and its gardens",
+      "Hammam and Moroccan dinner"
+     ]
+    },
+    {
+     "fr": [
+      "Excursion à la journée dans l'Atlas (vallée de l'Ourika ou Ouirgane)",
+      "Déjeuner dans un village berbère"
+     ],
+     "en": [
+      "Day trip to the Atlas (Ourika or Ouirgane valley)",
+      "Lunch in a Berber village"
+     ]
+    },
+    {
+     "fr": [
+      "Matinée libre : piscine ou shopping",
+      "Balade dans la Palmeraie"
+     ],
+     "en": [
+      "Free morning: pool or shopping",
+      "Stroll in the Palmeraie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fes",
+   "airport": "FEZ",
+   "img": "fes2_0",
+   "name": {
+    "fr": "Fès",
+    "en": "Fes"
+   },
+   "tagline": {
+    "fr": "La médina millénaire",
+    "en": "The thousand-year-old medina"
+   },
+   "desc": {
+    "fr": "Fès el-Bali, ses ruelles, ses medersas et ses tanneries : un patrimoine vivant classé par l'UNESCO.",
+    "en": "Fes el-Bali, its alleys, madrasas and tanneries: a living UNESCO-listed heritage."
+   },
+   "lat": 34.06,
+   "lon": -4.98,
+   "ar": "فاس",
+   "sights": [
+    {
+     "img": "boujloud_1",
+     "name": {
+      "fr": "Bab Boujloud",
+      "en": "Bab Boujloud"
+     },
+     "note": {
+      "fr": "La « porte bleue », entrée principale de Fès el-Bali.",
+      "en": "The \"blue gate\", main entrance to Fes el-Bali."
+     }
+    },
+    {
+     "img": "bouinania_1",
+     "name": {
+      "fr": "Medersa Bou Inania",
+      "en": "Bou Inania Madrasa"
+     },
+     "note": {
+      "fr": "Chef-d'œuvre mérinide de zellige, stuc et bois sculpté.",
+      "en": "A Marinid masterpiece of zellige, stucco and carved wood."
+     }
+    },
+    {
+     "img": "tannery_2",
+     "name": {
+      "fr": "Tannerie Chouara",
+      "en": "Chouara Tannery"
+     },
+     "note": {
+      "fr": "À observer depuis les terrasses des boutiques voisines.",
+      "en": "Best viewed from the terraces of the surrounding shops."
+     }
+    },
+    {
+     "img": "riad3_1",
+     "name": {
+      "fr": "Musée Dar Batha",
+      "en": "Dar Batha Museum"
+     },
+     "note": {
+      "fr": "Palais et jardin andalou dédiés aux arts traditionnels.",
+      "en": "A palace and Andalusian garden devoted to traditional arts."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Entrée par Bab Boujloud",
+      "Medersa Bou Inania",
+      "Souks de Talaa Kebira"
+     ],
+     "en": [
+      "Enter through Bab Boujloud",
+      "Bou Inania Madrasa",
+      "Talaa Kebira souks"
+     ]
+    },
+    {
+     "fr": [
+      "Tannerie Chouara",
+      "Quartier des artisans (cuivre, céramique)",
+      "Musée Dar Batha"
+     ],
+     "en": [
+      "Chouara Tannery",
+      "Artisan quarters (copper, ceramics)",
+      "Dar Batha Museum"
+     ]
+    },
+    {
+     "fr": [
+      "Panorama depuis le Borj Sud ou le Borj Nord",
+      "Fès Jdid et le Mellah"
+     ],
+     "en": [
+      "Panorama from Borj Sud or Borj Nord",
+      "Fes Jdid and the Mellah"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chefchaouen",
+   "airport": "TNG",
+   "img": "chaouen_1",
+   "name": {
+    "fr": "Chefchaouen",
+    "en": "Chefchaouen"
+   },
+   "tagline": {
+    "fr": "La ville bleue",
+    "en": "The blue city"
+   },
+   "desc": {
+    "fr": "Une médina peinte de bleu, nichée dans les montagnes du Rif.",
+    "en": "A blue-washed medina tucked into the Rif mountains."
+   },
+   "lat": 35.17,
+   "lon": -5.27,
+   "ar": "شفشاون",
+   "sights": [
+    {
+     "img": "chaouen_1",
+     "name": {
+      "fr": "Médina bleue",
+      "en": "Blue medina"
+     },
+     "note": {
+      "fr": "Ruelles peintes de bleu, idéales tôt le matin.",
+      "en": "Blue-painted alleys, best early in the morning."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Médina bleue et place Outa el-Hammam",
+      "Source de Ras El Maa",
+      "Coucher de soleil depuis la mosquée espagnole"
+     ],
+     "en": [
+      "Blue medina and Outa el-Hammam square",
+      "Ras El Maa spring",
+      "Sunset from the Spanish Mosque"
+     ]
+    },
+    {
+     "fr": [
+      "Randonnée douce dans le Rif",
+      "Artisanat local (tissage)"
+     ],
+     "en": [
+      "Easy hike in the Rif",
+      "Local crafts (weaving)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "essaouira",
+   "airport": "RAK",
+   "img": "essaouira_0",
+   "name": {
+    "fr": "Essaouira",
+    "en": "Essaouira"
+   },
+   "tagline": {
+    "fr": "Médina et océan",
+    "en": "Medina and ocean"
+   },
+   "desc": {
+    "fr": "Remparts face à l'Atlantique, port de pêche et alizés.",
+    "en": "Ramparts facing the Atlantic, a fishing port and trade winds."
+   },
+   "lat": 31.51,
+   "lon": -9.77,
+   "ar": "الصويرة",
+   "sights": [
+    {
+     "img": "essaouira_0",
+     "name": {
+      "fr": "Remparts et Skala",
+      "en": "Ramparts and Skala"
+     },
+     "note": {
+      "fr": "Promenade sur les fortifications face à l'océan.",
+      "en": "Walk along the fortifications facing the ocean."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Port de pêche et Skala",
+      "Médina et galeries",
+      "Coucher de soleil sur la plage"
+     ],
+     "en": [
+      "Fishing port and Skala",
+      "Medina and galleries",
+      "Sunset on the beach"
+     ]
+    },
+    {
+     "fr": [
+      "Matinée plage ou kitesurf (débutants)",
+      "Dégustation de poisson grillé au port"
+     ],
+     "en": [
+      "Beach or beginner kitesurfing",
+      "Grilled fish at the port"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agadir",
+   "airport": "AGA",
+   "img": "agadir_2",
+   "name": {
+    "fr": "Agadir",
+    "en": "Agadir"
+   },
+   "tagline": {
+    "fr": "Plages et soleil",
+    "en": "Beaches and sunshine"
+   },
+   "desc": {
+    "fr": "Une longue baie de sable pour des séjours détente toute l'année.",
+    "en": "A long sandy bay for relaxing stays all year round."
+   },
+   "lat": 30.42,
+   "lon": -9.6,
+   "ar": "أكادير",
+   "sights": [
+    {
+     "img": "agadir_2",
+     "name": {
+      "fr": "Plage d'Agadir",
+      "en": "Agadir beach"
+     },
+     "note": {
+      "fr": "Une longue baie de sable et sa promenade.",
+      "en": "A long sandy bay and its promenade."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Plage et promenade du front de mer",
+      "Kasbah d'Agadir Oufella au coucher du soleil"
+     ],
+     "en": [
+      "Beach and seafront promenade",
+      "Agadir Oufella kasbah at sunset"
+     ]
+    },
+    {
+     "fr": [
+      "Souk El Had",
+      "Détente au spa ou à la piscine"
+     ],
+     "en": [
+      "Souk El Had",
+      "Relax at the spa or pool"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "casablanca",
+   "airport": "CMN",
+   "img": "hassan2_0",
+   "name": {
+    "fr": "Casablanca",
+    "en": "Casablanca"
+   },
+   "tagline": {
+    "fr": "La métropole atlantique",
+    "en": "The Atlantic metropolis"
+   },
+   "desc": {
+    "fr": "La mosquée Hassan II, la corniche et l'énergie de la capitale économique.",
+    "en": "The Hassan II Mosque, the corniche and the buzz of the business capital."
+   },
+   "lat": 33.57,
+   "lon": -7.59,
+   "ar": "الدار البيضاء",
+   "sights": [
+    {
+     "img": "hassan2_0",
+     "name": {
+      "fr": "Mosquée Hassan II",
+      "en": "Hassan II Mosque"
+     },
+     "note": {
+      "fr": "Ouverte aux visites guidées à certains horaires (à vérifier).",
+      "en": "Open for guided tours at set times (to be checked)."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Mosquée Hassan II",
+      "Corniche d'Aïn Diab",
+      "Quartier des Habous"
+     ],
+     "en": [
+      "Hassan II Mosque",
+      "Ain Diab corniche",
+      "Habous quarter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rabat",
+   "airport": "RBA",
+   "img": "oudayas_0",
+   "name": {
+    "fr": "Rabat",
+    "en": "Rabat"
+   },
+   "tagline": {
+    "fr": "Capitale et patrimoine",
+    "en": "Capital and heritage"
+   },
+   "desc": {
+    "fr": "La kasbah des Oudayas, ses ruelles blanches et bleues, au bord du Bouregreg.",
+    "en": "The Kasbah of the Udayas and its white-and-blue alleys on the Bouregreg."
+   },
+   "lat": 34.02,
+   "lon": -6.84,
+   "ar": "الرباط",
+   "sights": [
+    {
+     "img": "oudayas_3",
+     "name": {
+      "fr": "Kasbah des Oudayas",
+      "en": "Kasbah of the Udayas"
+     },
+     "note": {
+      "fr": "Ruelles blanches et bleues, jardin andalou et vue sur l'océan.",
+      "en": "White-and-blue alleys, Andalusian garden and ocean views."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Kasbah des Oudayas",
+      "Tour Hassan et mausolée Mohammed V",
+      "Médina de Rabat"
+     ],
+     "en": [
+      "Kasbah of the Udayas",
+      "Hassan Tower and Mohammed V Mausoleum",
+      "Rabat medina"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "merzouga",
+   "airport": null,
+   "img": "merzouga_2",
+   "name": {
+    "fr": "Merzouga",
+    "en": "Merzouga"
+   },
+   "tagline": {
+    "fr": "Les dunes du Sahara",
+    "en": "The Sahara dunes"
+   },
+   "desc": {
+    "fr": "Les dunes de l'erg Chebbi, nuits étoilées et levers de soleil.",
+    "en": "The Erg Chebbi dunes, starry nights and sunrises."
+   },
+   "lat": 31.1,
+   "lon": -4.01,
+   "ar": "مرزوكة",
+   "sights": [
+    {
+     "img": "merzouga_2",
+     "name": {
+      "fr": "Erg Chebbi",
+      "en": "Erg Chebbi"
+     },
+     "note": {
+      "fr": "Dunes pouvant dépasser 100 m, superbes au lever du soleil.",
+      "en": "Dunes over 100 m high, stunning at sunrise."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Arrivée au campement",
+      "Balade à dos de dromadaire au coucher du soleil",
+      "Nuit sous les étoiles"
+     ],
+     "en": [
+      "Arrive at camp",
+      "Camel ride at sunset",
+      "Night under the stars"
+     ]
+    },
+    {
+     "fr": [
+      "Lever de soleil sur les dunes",
+      "Village de Khamlia et musique gnaoua"
+     ],
+     "en": [
+      "Sunrise over the dunes",
+      "Khamlia village and Gnawa music"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ouarzazate",
+   "airport": null,
+   "img": "aitbenhaddou_0",
+   "name": {
+    "fr": "Ouarzazate",
+    "en": "Ouarzazate"
+   },
+   "tagline": {
+    "fr": "Porte du désert",
+    "en": "Gateway to the desert"
+   },
+   "desc": {
+    "fr": "Kasbahs de terre et le ksar d'Aït Ben Haddou, aux portes du Sud.",
+    "en": "Earthen kasbahs and the Ksar of Ait Benhaddou, gateway to the South."
+   },
+   "lat": 30.92,
+   "lon": -6.89,
+   "ar": "ورزازات",
+   "sights": [
+    {
+     "img": "aitbenhaddou_0",
+     "name": {
+      "fr": "Ksar d'Aït Ben Haddou",
+      "en": "Ksar of Ait Benhaddou"
+     },
+     "note": {
+      "fr": "Ksar de terre classé à l'UNESCO.",
+      "en": "A UNESCO-listed earthen ksar."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Ksar d'Aït Ben Haddou",
+      "Kasbah de Taourirt"
+     ],
+     "en": [
+      "Ksar of Ait Benhaddou",
+      "Taourirt Kasbah"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tanger",
+   "airport": "TNG",
+   "img": "tanger_0",
+   "name": {
+    "fr": "Tanger",
+    "en": "Tangier"
+   },
+   "tagline": {
+    "fr": "Entre deux mers",
+    "en": "Between two seas"
+   },
+   "desc": {
+    "fr": "Une baie ouverte sur le détroit de Gibraltar et une kasbah perchée.",
+    "en": "A bay facing the Strait of Gibraltar and a hilltop kasbah."
+   },
+   "lat": 35.77,
+   "lon": -5.8,
+   "ar": "طنجة",
+   "sights": [
+    {
+     "img": "tanger_0",
+     "name": {
+      "fr": "Baie de Tanger",
+      "en": "Bay of Tangier"
+     },
+     "note": {
+      "fr": "Vue sur le détroit de Gibraltar.",
+      "en": "Views across the Strait of Gibraltar."
+     }
+    }
+   ],
+   "days": [
+    {
+     "fr": [
+      "Kasbah et médina",
+      "Café avec vue sur le détroit",
+      "Cap Spartel et grottes d'Hercule"
+     ],
+     "en": [
+      "Kasbah and medina",
+      "Café overlooking the strait",
+      "Cape Spartel and the Caves of Hercules"
+     ]
+    }
+   ]
+  }
+ ],
+ "airports": [
+  {
+   "code": "RAK",
+   "name": "Marrakech-Ménara",
+   "city": "marrakech"
+  },
+  {
+   "code": "FEZ",
+   "name": "Fès-Saïss",
+   "city": "fes"
+  },
+  {
+   "code": "CMN",
+   "name": "Casablanca Mohammed V",
+   "city": "casablanca"
+  },
+  {
+   "code": "AGA",
+   "name": "Agadir Al Massira",
+   "city": "agadir"
+  },
+  {
+   "code": "TNG",
+   "name": "Tanger Ibn Battouta",
+   "city": "tanger"
+  },
+  {
+   "code": "RBA",
+   "name": "Rabat-Salé",
+   "city": "rabat"
+  }
+ ],
+ "countries": [
+  "MA",
+  "FR",
+  "BE",
+  "CH",
+  "CA",
+  "ES",
+  "DE",
+  "IT",
+  "GB",
+  "NL",
+  "PT",
+  "US",
+  "SA",
+  "AE",
+  "QA",
+  "DZ",
+  "TN",
+  "SN",
+  "CI",
+  "JP",
+  "CN",
+  "KR",
+  "BR",
+  "AU",
+  "OTHER"
+ ]
+}

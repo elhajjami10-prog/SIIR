@@ -1,0 +1,6 @@
+{
+  "name": "marqivo", "private": true, "version": "2.0.0", "type": "module",
+  "scripts": { "build": "node build.mjs", "zip": "node build.mjs --zip", "dev": "node build.mjs && php -S 127.0.0.1:8080 -t dist", "test": "node test/api.mjs" },
+  "dependencies": { "preact": "^10.24.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

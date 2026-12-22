@@ -1,0 +1,62 @@
+{
+ "base": {
+  "RAK": {
+   "marrakech": 200,
+   "essaouira": 950,
+   "ouarzazate": 1400
+  },
+  "FEZ": {
+   "fes": 220,
+   "chefchaouen": 1300
+  },
+  "CMN": {
+   "casablanca": 350,
+   "rabat": 750
+  },
+  "AGA": {
+   "agadir": 250,
+   "essaouira": 1300
+  },
+  "TNG": {
+   "tanger": 220,
+   "chefchaouen": 1100
+  },
+  "RBA": {
+   "rabat": 200,
+   "casablanca": 650
+  }
+ },
+ "vehicles": [
+  {
+   "id": "standard",
+   "factor": 1,
+   "seats": 3,
+   "bags": 3
+  },
+  {
+   "id": "comfort",
+   "factor": 1.35,
+   "seats": 3,
+   "bags": 3
+  },
+  {
+   "id": "minivan",
+   "factor": 1.8,
+   "seats": 7,
+   "bags": 7
+  },
+  {
+   "id": "premium",
+   "factor": 2.6,
+   "seats": 3,
+   "bags": 3
+  }
+ ],
+ "rules": {
+  "roundTripFactor": 1.9,
+  "childSeat": 60,
+  "nightSurcharge": 0.15,
+  "nightStart": 22,
+  "nightEnd": 6
+ }
+}

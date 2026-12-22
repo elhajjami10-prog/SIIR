@@ -1,0 +1,1284 @@
+[
+ {
+  "id": "mq-001",
+  "slug": "riad-marqivo-medina",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Riad Marqivo Medina",
+  "type": "riad",
+  "city": "marrakech",
+  "district": {
+   "fr": "Médina — Riad Zitoun",
+   "en": "Medina — Riad Zitoun"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un riad intimiste autour d'un patio à fontaine, à quelques minutes à pied de Jemaa el-Fna.",
+   "en": "An intimate riad around a fountain patio, a short walk from Jemaa el-Fnaa."
+  },
+  "long": {
+   "fr": "Six chambres disposées autour d'un patio planté, une terrasse sur les toits pour le petit-déjeuner et un petit hammam. Idéal pour découvrir la médina à pied tout en retrouvant le calme le soir.",
+   "en": "Six rooms set around a planted patio, a rooftop terrace for breakfast and a small hammam. Ideal for exploring the medina on foot and coming back to calm in the evening."
+  },
+  "highlights": {
+   "fr": [
+    "Patio à fontaine",
+    "Terrasse sur les toits",
+    "Hammam privatif"
+   ],
+   "en": [
+    "Fountain patio",
+    "Rooftop terrace",
+    "Private hammam"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "breakfast",
+   "transfer",
+   "terrace",
+   "hammam",
+   "family"
+  ],
+  "photos": [
+   "riadmrk_2",
+   "room2_2",
+   "riadmrk_0",
+   "bahia_2"
+  ],
+  "checkin": "14:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double patio",
+     "en": "Patio double room"
+    },
+    "guests": 2,
+    "count": 3,
+    "price": 1450
+   },
+   {
+    "id": "suite",
+    "name": {
+     "fr": "Suite familiale terrasse",
+     "en": "Family terrace suite"
+    },
+    "guests": 4,
+    "count": 3,
+    "price": 2250
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-002",
+  "slug": "atlas-garden-boutique-hotel",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Atlas Garden Boutique Hotel",
+  "type": "hotel",
+  "city": "marrakech",
+  "district": {
+   "fr": "Guéliz",
+   "en": "Gueliz"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un hôtel-jardin au cœur du quartier moderne, avec piscine entourée de palmiers.",
+   "en": "A garden hotel in the modern district, with a palm-fringed pool."
+  },
+  "long": {
+   "fr": "Quarante chambres lumineuses, un jardin luxuriant et une piscine chauffée. Restaurants, galeries et boutiques de Guéliz à proximité immédiate.",
+   "en": "Forty bright rooms, a lush garden and a heated pool. Gueliz restaurants, galleries and shops right on the doorstep."
+  },
+  "highlights": {
+   "fr": [
+    "Jardin luxuriant",
+    "Piscine chauffée",
+    "Quartier animé"
+   ],
+   "en": [
+    "Lush garden",
+    "Heated pool",
+    "Lively district"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "pool",
+   "ac",
+   "parking",
+   "breakfast",
+   "restaurant",
+   "gym"
+  ],
+  "photos": [
+   "riadmrk_3",
+   "pool_0",
+   "room2_3",
+   "atlas_2"
+  ],
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double jardin",
+     "en": "Garden double room"
+    },
+    "guests": 2,
+    "count": 6,
+    "price": 980
+   },
+   {
+    "id": "trp",
+    "name": {
+     "fr": "Chambre triple",
+     "en": "Triple room"
+    },
+    "guests": 3,
+    "count": 6,
+    "price": 1290
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-003",
+  "slug": "villa-palmeraie-escape",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Villa Palmeraie Escape",
+  "type": "villa",
+  "city": "marrakech",
+  "district": {
+   "fr": "Palmeraie",
+   "en": "Palmeraie"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Une villa privée avec piscine dans la Palmeraie, pensée pour les familles et groupes d'amis.",
+   "en": "A private pool villa in the Palmeraie, designed for families and groups of friends."
+  },
+  "long": {
+   "fr": "Grande villa au milieu des palmiers : piscine privée, cuisine équipée, salons extérieurs et jardin clos. Le centre de Marrakech est accessible en voiture.",
+   "en": "A large villa among the palm trees: private pool, fully equipped kitchen, outdoor lounges and a walled garden. Central Marrakesh is a short drive away."
+  },
+  "highlights": {
+   "fr": [
+    "Piscine privée",
+    "Jardin clos",
+    "Jusqu'à 10 voyageurs"
+   ],
+   "en": [
+    "Private pool",
+    "Walled garden",
+    "Up to 10 guests"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "pool",
+   "ac",
+   "parking",
+   "kitchen",
+   "family",
+   "transfer",
+   "terrace"
+  ],
+  "photos": [
+   "villa_0",
+   "pool_0",
+   "riadmrk_3",
+   "lobby_0"
+  ],
+  "checkin": "16:00",
+  "checkout": "11:00",
+  "cancellation": "strict",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "villa6",
+    "name": {
+     "fr": "Villa — 3 chambres",
+     "en": "Villa — 3 bedrooms"
+    },
+    "guests": 6,
+    "count": 1,
+    "price": 4800
+   },
+   {
+    "id": "villa10",
+    "name": {
+     "fr": "Villa entière — 5 chambres",
+     "en": "Entire villa — 5 bedrooms"
+    },
+    "guests": 10,
+    "count": 1,
+    "price": 6900
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-004",
+  "slug": "marrakech-heritage-suites",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Marrakech Heritage Suites",
+  "type": "apartment",
+  "city": "marrakech",
+  "district": {
+   "fr": "Hivernage",
+   "en": "Hivernage"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Des appartements aux touches traditionnelles, entre la Koutoubia et l'Hivernage.",
+   "en": "Apartments with traditional touches, between the Koutoubia and Hivernage."
+  },
+  "long": {
+   "fr": "Studios et appartements équipés d'une kitchenette, décor de zellige et de bois sculpté. Une base pratique pour séjourner en autonomie.",
+   "en": "Studios and apartments with a kitchenette, zellige and carved-wood decor. A practical base for independent travellers."
+  },
+  "highlights": {
+   "fr": [
+    "Cuisine équipée",
+    "Proche de la Koutoubia",
+    "Bon rapport qualité-prix"
+   ],
+   "en": [
+    "Equipped kitchen",
+    "Near the Koutoubia",
+    "Good value"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "kitchen",
+   "parking",
+   "family"
+  ],
+  "photos": [
+   "koutoubia_3",
+   "room2_3",
+   "bahia_2",
+   "lobby_0"
+  ],
+  "checkin": "15:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "studio",
+    "name": {
+     "fr": "Studio",
+     "en": "Studio"
+    },
+    "guests": 2,
+    "count": 4,
+    "price": 720
+   },
+   {
+    "id": "apt2",
+    "name": {
+     "fr": "Appartement 2 chambres",
+     "en": "2-bedroom apartment"
+    },
+    "guests": 4,
+    "count": 4,
+    "price": 1050
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-005",
+  "slug": "riad-fes-andalou",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Riad Fes Andalou",
+  "type": "riad",
+  "city": "fes",
+  "district": {
+   "fr": "Fès el-Bali — Andalous",
+   "en": "Fes el-Bali — Andalous"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un riad à jardin andalou au cœur de la médina, à pied des medersas.",
+   "en": "A riad with an Andalusian garden in the heart of the medina, walking distance to the madrasas."
+  },
+  "long": {
+   "fr": "Orangers, fontaine centrale et plafonds en cèdre peint. Le riad propose des chambres spacieuses et une terrasse avec vue sur les toits de Fès el-Bali.",
+   "en": "Orange trees, a central fountain and painted cedar ceilings. Spacious rooms and a terrace overlooking the rooftops of Fes el-Bali."
+  },
+  "highlights": {
+   "fr": [
+    "Jardin andalou",
+    "Vue sur la médina",
+    "Accueil à Bab Boujloud"
+   ],
+   "en": [
+    "Andalusian garden",
+    "Medina views",
+    "Meet & greet at Bab Boujloud"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "breakfast",
+   "transfer",
+   "terrace",
+   "family"
+  ],
+  "photos": [
+   "riad3_1",
+   "room2_3",
+   "riad3_0",
+   "bouinania_3"
+  ],
+  "checkin": "14:00",
+  "checkout": "11:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double andalouse",
+     "en": "Andalusian double room"
+    },
+    "guests": 2,
+    "count": 2,
+    "price": 1100
+   },
+   {
+    "id": "fam",
+    "name": {
+     "fr": "Suite familiale",
+     "en": "Family suite"
+    },
+    "guests": 4,
+    "count": 2,
+    "price": 1650
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-006",
+  "slug": "medina-serenity-house",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Medina Serenity House",
+  "type": "guesthouse",
+  "city": "fes",
+  "district": {
+   "fr": "Batha",
+   "en": "Batha"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Une maison d'hôtes simple et chaleureuse près de Bab Boujloud.",
+   "en": "A simple, welcoming guesthouse near Bab Boujloud."
+  },
+  "long": {
+   "fr": "Cinq chambres, un salon marocain et une terrasse pour le thé à la menthe. Une adresse calme et économique pour explorer Fès.",
+   "en": "Five rooms, a Moroccan lounge and a terrace for mint tea. A calm, budget-friendly base for exploring Fes."
+  },
+  "highlights": {
+   "fr": [
+    "Petit budget",
+    "Proche de Bab Boujloud",
+    "Terrasse panoramique"
+   ],
+   "en": [
+    "Budget-friendly",
+    "Near Bab Boujloud",
+    "Panoramic terrace"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "breakfast",
+   "terrace"
+  ],
+  "photos": [
+   "riad3_0",
+   "lobby_0",
+   "fes2_0",
+   "room2_2"
+  ],
+  "checkin": "13:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double",
+     "en": "Double room"
+    },
+    "guests": 2,
+    "count": 4,
+    "price": 540
+   },
+   {
+    "id": "trp",
+    "name": {
+     "fr": "Chambre triple",
+     "en": "Triple room"
+    },
+    "guests": 3,
+    "count": 4,
+    "price": 690
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-007",
+  "slug": "fes-royal-courtyard",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Fes Royal Courtyard",
+  "type": "hotel",
+  "city": "fes",
+  "district": {
+   "fr": "Fès Jdid",
+   "en": "Fes Jdid"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un hôtel haut de gamme d'inspiration palatiale, avec spa et piscine.",
+   "en": "An upscale, palace-inspired hotel with spa and pool."
+  },
+  "long": {
+   "fr": "Grandes cours ornées de zellige et de stuc sculpté, spa avec hammam, piscine intérieure et restaurant de cuisine fassie.",
+   "en": "Grand courtyards with zellige and carved stucco, a spa with hammam, an indoor pool and a restaurant serving Fassi cuisine."
+  },
+  "highlights": {
+   "fr": [
+    "Spa & hammam",
+    "Cuisine fassie",
+    "Cadre palatial"
+   ],
+   "en": [
+    "Spa & hammam",
+    "Fassi cuisine",
+    "Palatial setting"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "pool",
+   "ac",
+   "parking",
+   "breakfast",
+   "spa",
+   "restaurant",
+   "transfer"
+  ],
+  "photos": [
+   "bouinania_1",
+   "room2_3",
+   "riad3_0",
+   "boujloud_1"
+  ],
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "cancellation": "strict",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dlx",
+    "name": {
+     "fr": "Chambre deluxe",
+     "en": "Deluxe room"
+    },
+    "guests": 2,
+    "count": 5,
+    "price": 2300
+   },
+   {
+    "id": "suite",
+    "name": {
+     "fr": "Suite royale",
+     "en": "Royal suite"
+    },
+    "guests": 4,
+    "count": 5,
+    "price": 3400
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-008",
+  "slug": "atlantic-bay-resort",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Atlantic Bay Resort",
+  "type": "resort",
+  "city": "agadir",
+  "district": {
+   "fr": "Secteur touristique",
+   "en": "Tourist district"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un resort en bord de plage avec piscines, club enfants et spa.",
+   "en": "A beachfront resort with pools, kids' club and spa."
+  },
+  "long": {
+   "fr": "Accès direct à la plage, trois piscines dont une pour les enfants, plusieurs restaurants et un spa. Parfait pour un séjour détente en famille.",
+   "en": "Direct beach access, three pools including one for children, several restaurants and a spa. Perfect for a relaxing family stay."
+  },
+  "highlights": {
+   "fr": [
+    "Accès plage",
+    "Club enfants",
+    "3 piscines"
+   ],
+   "en": [
+    "Beach access",
+    "Kids' club",
+    "3 pools"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "pool",
+   "ac",
+   "parking",
+   "breakfast",
+   "family",
+   "transfer",
+   "spa",
+   "seaview",
+   "restaurant"
+  ],
+  "photos": [
+   "pool_3",
+   "pool_1",
+   "agadir_2",
+   "room2_3"
+  ],
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "sea",
+    "name": {
+     "fr": "Chambre vue mer",
+     "en": "Sea-view room"
+    },
+    "guests": 2,
+    "count": 9,
+    "price": 2100
+   },
+   {
+    "id": "fam",
+    "name": {
+     "fr": "Chambre familiale",
+     "en": "Family room"
+    },
+    "guests": 5,
+    "count": 9,
+    "price": 2950
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-009",
+  "slug": "agadir-ocean-suites",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Agadir Ocean Suites",
+  "type": "apartment",
+  "city": "agadir",
+  "district": {
+   "fr": "Marina",
+   "en": "Marina"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Des appartements spacieux près de la marina, à quelques pas de la plage.",
+   "en": "Spacious apartments near the marina, steps from the beach."
+  },
+  "long": {
+   "fr": "Appartements avec balcon, cuisine complète et piscine commune. Idéal pour les familles qui souhaitent cuisiner et profiter de la plage.",
+   "en": "Apartments with balcony, full kitchen and a shared pool. Ideal for families who like to cook and enjoy the beach."
+  },
+  "highlights": {
+   "fr": [
+    "Balcon",
+    "Cuisine complète",
+    "Proche de la marina"
+   ],
+   "en": [
+    "Balcony",
+    "Full kitchen",
+    "Near the marina"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "pool",
+   "ac",
+   "kitchen",
+   "parking",
+   "family",
+   "seaview"
+  ],
+  "photos": [
+   "agadir_0",
+   "pool_2",
+   "agadir_2",
+   "room2_2"
+  ],
+  "checkin": "15:00",
+  "checkout": "10:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "apt1",
+    "name": {
+     "fr": "Appartement 1 chambre",
+     "en": "1-bedroom apartment"
+    },
+    "guests": 3,
+    "count": 3,
+    "price": 850
+   },
+   {
+    "id": "apt3",
+    "name": {
+     "fr": "Appartement 3 chambres",
+     "en": "3-bedroom apartment"
+    },
+    "guests": 6,
+    "count": 3,
+    "price": 1400
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-010",
+  "slug": "casablanca-urban-residence",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Casablanca Urban Residence",
+  "type": "apartment",
+  "city": "casablanca",
+  "district": {
+   "fr": "Maârif",
+   "en": "Maarif"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Des appartements modernes au cœur du quartier commerçant du Maârif.",
+   "en": "Modern apartments in the lively Maarif shopping district."
+  },
+  "long": {
+   "fr": "Appartements contemporains avec espace de travail, cuisine et parking. Pratique pour un séjour d'affaires ou une escale.",
+   "en": "Contemporary apartments with a workspace, kitchen and parking. Handy for a business trip or a stopover."
+  },
+  "highlights": {
+   "fr": [
+    "Espace de travail",
+    "Quartier commerçant",
+    "Parking"
+   ],
+   "en": [
+    "Workspace",
+    "Shopping district",
+    "Parking"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "kitchen",
+   "parking",
+   "desk"
+  ],
+  "photos": [
+   "casaview_2",
+   "lobby_0",
+   "room2_3",
+   "hassan2_0"
+  ],
+  "checkin": "14:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "studio",
+    "name": {
+     "fr": "Studio urbain",
+     "en": "Urban studio"
+    },
+    "guests": 2,
+    "count": 5,
+    "price": 690
+   },
+   {
+    "id": "apt2",
+    "name": {
+     "fr": "Appartement 2 chambres",
+     "en": "2-bedroom apartment"
+    },
+    "guests": 4,
+    "count": 5,
+    "price": 980
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-011",
+  "slug": "atlantic-business-hotel",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Atlantic Business Hotel",
+  "type": "hotel",
+  "city": "casablanca",
+  "district": {
+   "fr": "Anfa",
+   "en": "Anfa"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un hôtel d'affaires proche de la corniche, avec salle de sport et navette.",
+   "en": "A business hotel near the corniche, with gym and shuttle."
+  },
+  "long": {
+   "fr": "Chambres insonorisées, salles de réunion, salle de sport et restaurant. La corniche et la mosquée Hassan II sont accessibles en quelques minutes.",
+   "en": "Soundproofed rooms, meeting rooms, a gym and a restaurant. The corniche and the Hassan II Mosque are minutes away."
+  },
+  "highlights": {
+   "fr": [
+    "Salles de réunion",
+    "Proche de la corniche",
+    "Salle de sport"
+   ],
+   "en": [
+    "Meeting rooms",
+    "Near the corniche",
+    "Gym"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "parking",
+   "breakfast",
+   "gym",
+   "restaurant",
+   "transfer",
+   "desk"
+  ],
+  "photos": [
+   "lobby_0",
+   "room2_3",
+   "casaview_2",
+   "hassan2_0"
+  ],
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "exec",
+    "name": {
+     "fr": "Chambre exécutive",
+     "en": "Executive room"
+    },
+    "guests": 2,
+    "count": 12,
+    "price": 1250
+   },
+   {
+    "id": "club",
+    "name": {
+     "fr": "Chambre club vue océan",
+     "en": "Ocean-view club room"
+    },
+    "guests": 2,
+    "count": 12,
+    "price": 1690
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-012",
+  "slug": "blue-medina-guesthouse",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Blue Medina Guesthouse",
+  "type": "guesthouse",
+  "city": "chefchaouen",
+  "district": {
+   "fr": "Médina",
+   "en": "Medina"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Une maison d'hôtes bleue au cœur de la médina, avec terrasse sur le Rif.",
+   "en": "A blue guesthouse in the heart of the medina, with a terrace over the Rif."
+  },
+  "long": {
+   "fr": "Chambres simples et colorées, petit-déjeuner maison et terrasse avec vue sur les montagnes. À deux pas de la place Outa el-Hammam.",
+   "en": "Simple, colourful rooms, homemade breakfast and a terrace with mountain views. Steps from Outa el-Hammam square."
+  },
+  "highlights": {
+   "fr": [
+    "Vue sur le Rif",
+    "Petit-déjeuner maison",
+    "Petit budget"
+   ],
+   "en": [
+    "Rif views",
+    "Homemade breakfast",
+    "Budget-friendly"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "breakfast",
+   "terrace",
+   "family"
+  ],
+  "photos": [
+   "chaouen_2",
+   "chaouen_1",
+   "room2_2",
+   "oudayas_3"
+  ],
+  "checkin": "13:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double",
+     "en": "Double room"
+    },
+    "guests": 2,
+    "count": 2,
+    "price": 420
+   },
+   {
+    "id": "trp",
+    "name": {
+     "fr": "Chambre triple vue montagne",
+     "en": "Mountain-view triple room"
+    },
+    "guests": 3,
+    "count": 2,
+    "price": 560
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-013",
+  "slug": "mogador-sea-view-riad",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Mogador Sea View Riad",
+  "type": "riad",
+  "city": "essaouira",
+  "district": {
+   "fr": "Médina — Skala",
+   "en": "Medina — Skala"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un riad adossé aux remparts, terrasse face à l'océan.",
+   "en": "A riad set against the ramparts, with a terrace facing the ocean."
+  },
+  "long": {
+   "fr": "Riad de huit chambres près de la Skala, terrasse panoramique pour les couchers de soleil et petit-déjeuner aux saveurs locales.",
+   "en": "An eight-room riad near the Skala, a panoramic terrace for sunsets and a breakfast with local flavours."
+  },
+  "highlights": {
+   "fr": [
+    "Vue océan",
+    "Près des remparts",
+    "Couchers de soleil"
+   ],
+   "en": [
+    "Ocean view",
+    "By the ramparts",
+    "Sunsets"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "breakfast",
+   "terrace",
+   "seaview",
+   "family"
+  ],
+  "photos": [
+   "essaouira_0",
+   "essaouira_1",
+   "room2_2",
+   "riadmrk_2"
+  ],
+  "checkin": "14:00",
+  "checkout": "11:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre vue océan",
+     "en": "Ocean-view room"
+    },
+    "guests": 2,
+    "count": 3,
+    "price": 980
+   },
+   {
+    "id": "fam",
+    "name": {
+     "fr": "Suite familiale",
+     "en": "Family suite"
+    },
+    "guests": 4,
+    "count": 3,
+    "price": 1380
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-014",
+  "slug": "tangier-bay-residence",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Tangier Bay Residence",
+  "type": "apartment",
+  "city": "tanger",
+  "district": {
+   "fr": "Malabata",
+   "en": "Malabata"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Des appartements lumineux face à la baie de Tanger.",
+   "en": "Bright apartments facing the Bay of Tangier."
+  },
+  "long": {
+   "fr": "Appartements avec vue sur le détroit, cuisine équipée et parking. La médina et la kasbah sont accessibles en taxi.",
+   "en": "Apartments overlooking the strait, with equipped kitchen and parking. The medina and kasbah are a short taxi ride away."
+  },
+  "highlights": {
+   "fr": [
+    "Vue sur le détroit",
+    "Cuisine équipée",
+    "Parking"
+   ],
+   "en": [
+    "Strait views",
+    "Equipped kitchen",
+    "Parking"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "kitchen",
+   "parking",
+   "seaview",
+   "family"
+  ],
+  "photos": [
+   "tanger_0",
+   "lobby_0",
+   "room2_3",
+   "pool_2"
+  ],
+  "checkin": "15:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "apt1",
+    "name": {
+     "fr": "Appartement vue baie",
+     "en": "Bay-view apartment"
+    },
+    "guests": 2,
+    "count": 4,
+    "price": 760
+   },
+   {
+    "id": "apt2",
+    "name": {
+     "fr": "Appartement 2 chambres",
+     "en": "2-bedroom apartment"
+    },
+    "guests": 5,
+    "count": 4,
+    "price": 1150
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-015",
+  "slug": "sahara-dunes-retreat",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Sahara Dunes Retreat",
+  "type": "ecolodge",
+  "city": "merzouga",
+  "district": {
+   "fr": "Erg Chebbi",
+   "en": "Erg Chebbi"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Un campement au pied des dunes de l'erg Chebbi, dîner sous les étoiles.",
+   "en": "A camp at the foot of the Erg Chebbi dunes, dinner under the stars."
+  },
+  "long": {
+   "fr": "Tentes berbères confortables, dîner et petit-déjeuner inclus, feu de camp et observation des étoiles. Excursions à dos de dromadaire proposées sur place (non incluses).",
+   "en": "Comfortable Berber tents, dinner and breakfast included, campfire and stargazing. Camel rides offered on site (not included)."
+  },
+  "highlights": {
+   "fr": [
+    "Demi-pension incluse",
+    "Nuit dans les dunes",
+    "Ciel étoilé"
+   ],
+   "en": [
+    "Half board included",
+    "Night in the dunes",
+    "Starry skies"
+   ]
+  },
+  "amenities": [
+   "breakfast",
+   "parking",
+   "family",
+   "terrace"
+  ],
+  "photos": [
+   "camp_0",
+   "kasbahhotel_1",
+   "merzouga_2",
+   "room2_3"
+  ],
+  "checkin": "15:00",
+  "checkout": "10:00",
+  "cancellation": "moderate",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "tent",
+    "name": {
+     "fr": "Tente berbère (demi-pension)",
+     "en": "Berber tent (half board)"
+    },
+    "guests": 2,
+    "count": 4,
+    "price": 1650
+   },
+   {
+    "id": "tentfam",
+    "name": {
+     "fr": "Tente familiale (demi-pension)",
+     "en": "Family tent (half board)"
+    },
+    "guests": 4,
+    "count": 4,
+    "price": 2600
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "mq-016",
+  "slug": "rabat-kasbah-boutique-stay",
+  "owner": "",
+  "status": "published",
+  "sample": true,
+  "name": "Rabat Kasbah Boutique Stay",
+  "type": "guesthouse",
+  "city": "rabat",
+  "district": {
+   "fr": "Kasbah des Oudayas",
+   "en": "Kasbah of the Udayas"
+  },
+  "address": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "desc": {
+   "fr": "Une maison d'hôtes dans les ruelles bleues et blanches de la kasbah.",
+   "en": "A guesthouse in the blue-and-white alleys of the kasbah."
+  },
+  "long": {
+   "fr": "Quatre chambres, une terrasse sur l'embouchure du Bouregreg et l'océan. Le jardin andalou et la médina sont à pied.",
+   "en": "Four rooms and a terrace over the Bouregreg estuary and the ocean. The Andalusian garden and the medina are within walking distance."
+  },
+  "highlights": {
+   "fr": [
+    "Cadre historique",
+    "Vue sur l'océan",
+    "À pied de la médina"
+   ],
+   "en": [
+    "Historic setting",
+    "Ocean view",
+    "Walk to the medina"
+   ]
+  },
+  "amenities": [
+   "wifi",
+   "ac",
+   "breakfast",
+   "terrace",
+   "transfer"
+  ],
+  "photos": [
+   "oudayas_3",
+   "oudayas_0",
+   "room2_3",
+   "lobby_0"
+  ],
+  "checkin": "14:00",
+  "checkout": "11:00",
+  "cancellation": "flexible",
+  "commission": null,
+  "rooms": [
+   {
+    "id": "dbl",
+    "name": {
+     "fr": "Chambre double",
+     "en": "Double room"
+    },
+    "guests": 2,
+    "count": 3,
+    "price": 890
+   },
+   {
+    "id": "trp",
+    "name": {
+     "fr": "Chambre triple terrasse",
+     "en": "Terrace triple room"
+    },
+    "guests": 3,
+    "count": 3,
+    "price": 1120
+   }
+  ],
+  "blocked": [],
+  "createdAt": "2026-01-01T00:00:00Z"
+ }
+]

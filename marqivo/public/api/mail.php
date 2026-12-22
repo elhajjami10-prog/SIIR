@@ -1,0 +1,116 @@
+<?php
+/* MARQIVO — e-mails : SMTP configuré dans l'administration, sinon mail() de PHP. */
+declare(strict_types=1);
+
+function mail_config(): array {
+  return array_replace(array('enabled' => true, 'host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '', 'from' => 'contact@marqivo.ma', 'fromName' => 'MARQIVO', 'notify' => 'contact@marqivo.ma'), load('mail'));
+}
+/** Envoi SMTP minimal (sans dépendance externe). */
+function mq_smtp_send(array $c, string $to, string $subject, string $html, string $replyTo = ''): array
+{
+    $host = trim((string) $c['host']);
+    $port = (int) $c['port'];
+    $secure = strtolower((string) $c['secure']);
+    if ($host === '' || $port === 0) { return ['ok' => false, 'error' => 'smtp_not_configured']; }
+
+    $remote = ($secure === 'ssl' ? 'ssl://' : '') . $host . ':' . $port;
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true]]);
+    $fp = @stream_socket_client($remote, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) { return ['ok' => false, 'error' => 'connect:' . $errstr]; }
+    stream_set_timeout($fp, 12);
+
+    $read = function () use ($fp): string {
+        $out = '';
+        while (($line = fgets($fp, 1024)) !== false) {
+            $out .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') { break; }
+        }
+        return $out;
+    };
+    $cmd = function (string $c, array $expect) use ($fp, $read): array {
+        fwrite($fp, $c . "\r\n");
+        $r = $read();
+        $code = (int) substr(trim($r), 0, 3);
+        return [in_array($code, $expect, true), $code, $r];
+    };
+
+    $banner = $read();
+    if ((int) substr(trim($banner), 0, 3) !== 220) { fclose($fp); return ['ok' => false, 'error' => 'banner']; }
+
+    $ehloHost = $_SERVER['SERVER_NAME'] ?? 'marqivo.ma';
+    [$ok] = $cmd('EHLO ' . $ehloHost, [250]);
+    if (!$ok) { $cmd('HELO ' . $ehloHost, [250]); }
+
+    if ($secure === 'tls') {
+        [$ok] = $cmd('STARTTLS', [220]);
+        if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'starttls']; }
+        $crypto = STREAM_CRYPTO_METHOD_TLS_CLIENT;
+        if (defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')) { $crypto |= STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT; }
+        if (!@stream_socket_enable_crypto($fp, true, $crypto)) { fclose($fp); return ['ok' => false, 'error' => 'crypto']; }
+        $cmd('EHLO ' . $ehloHost, [250]);
+    }
+
+    if (trim((string) $c['user']) !== '') {
+        [$ok] = $cmd('AUTH LOGIN', [334]);
+        if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'auth']; }
+        $cmd(base64_encode((string) $c['user']), [334]);
+        [$ok, $code, $r] = $cmd(base64_encode((string) $c['pass']), [235]);
+        if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'auth_failed:' . $code]; }
+    }
+
+    $from = trim((string) $c['from']);
+    [$ok] = $cmd('MAIL FROM:<' . $from . '>', [250]);
+    if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'mail_from']; }
+    [$ok] = $cmd('RCPT TO:<' . $to . '>', [250, 251]);
+    if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'rcpt']; }
+    [$ok] = $cmd('DATA', [354]);
+    if (!$ok) { fclose($fp); return ['ok' => false, 'error' => 'data']; }
+
+    $name = trim((string) $c['fromName']) !== '' ? (string) $c['fromName'] : 'MARQIVO';
+    $headers = 'From: =?UTF-8?B?' . base64_encode($name) . '?= <' . $from . ">\r\n" .
+        'To: <' . $to . ">\r\n" .
+        ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '') .
+        'Subject: =?UTF-8?B?' . base64_encode($subject) . "?=\r\n" .
+        'Date: ' . date('r') . "\r\n" .
+        'MIME-Version: 1.0' . "\r\n" .
+        'Content-Type: text/html; charset=UTF-8' . "\r\n" .
+        'Content-Transfer-Encoding: base64' . "\r\n" .
+        'Message-ID: <' . bin2hex(random_bytes(8)) . '@' . $ehloHost . '>' . "\r\n";
+
+    $body = chunk_split(base64_encode($html), 76, "\r\n");
+    fwrite($fp, $headers . "\r\n" . $body . ".\r\n");
+    $r = $read();
+    $ok = (int) substr(trim($r), 0, 3) === 250;
+    $cmd('QUIT', [221]);
+    fclose($fp);
+    return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'rejected'];
+}
+
+function send_mail(string $to, string $subject, string $html, string $replyTo = ''): array {
+  $c = mail_config();
+  if (empty($c['enabled'])) { return array('ok' => false, 'error' => 'disabled'); }
+  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { return array('ok' => false, 'error' => 'bad_address'); }
+  if (!filter_var($replyTo, FILTER_VALIDATE_EMAIL)) { $replyTo = ''; }
+  $subject = (string) preg_replace('/[\r\n]+/', ' ', $subject);
+  if (trim((string) $c['host']) !== '') { return mq_smtp_send($c, $to, $subject, $html, $replyTo); }
+  $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?" . base64_encode((string) $c['fromName']) . '?= <' . $c['from'] . ">\r\n" . ($replyTo !== '' ? 'Reply-To: <' . $replyTo . ">\r\n" : '');
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $html, $h) ? array('ok' => true) : array('ok' => false, 'error' => 'mail_function');
+}
+function notify_team(string $subject, string $html, string $replyTo = ''): array { $c = mail_config(); return send_mail((string) ($c['notify'] ?: $c['from']), $subject, $html, $replyTo); }
+
+function h($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+function site_url(): string { return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . (preg_match('/^[a-z0-9.:-]+$/iD', $_SERVER['HTTP_HOST'] ?? '') ? $_SERVER['HTTP_HOST'] : 'www.marqivo.ma') . '/'; }
+function mail_page(string $title, string $intro, array $rows = array(), string $after = '', array $cta = array()): string {
+  $r = ''; foreach ($rows as $k => $v) { if ((string) $v !== '') { $r .= '<tr><td style="padding:9px 0;color:#5b6f70;font-size:14px;border-bottom:1px solid #e3e8e4">' . h($k) . '</td><td style="padding:9px 0;font-size:14px;text-align:right;color:#104349;border-bottom:1px solid #e3e8e4"><b>' . h($v) . '</b></td></tr>'; } }
+  return '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:24px 12px;background:#eef1ec;font-family:Arial,Helvetica,sans-serif;color:#0b2529"><table role="presentation" width="100%"><tr><td align="center"><table role="presentation" width="600" style="max-width:600px;width:100%;background:#fff;border-collapse:collapse">'
+    . '<tr><td style="background:#07191c;padding:22px 28px;color:#fff;font-size:19px;letter-spacing:4px"><b>MAR<span style="color:#cdb07b">Q</span>IVO</b></td></tr><tr><td style="padding:28px"><h1 style="margin:0 0 10px;font-size:22px">' . h($title) . '</h1><p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#41575a">' . nl2br(h($intro)) . '</p>'
+    . ($r ? '<table role="presentation" width="100%" style="border-collapse:collapse">' . $r . '</table>' : '') . ($after !== '' ? '<p style="margin:18px 0 0;font-size:14px;line-height:1.55;color:#41575a">' . nl2br(h($after)) . '</p>' : '')
+    . ($cta ? '<p style="margin:24px 0 0"><a href="' . h($cta[1]) . '" style="background:#104349;color:#fff;text-decoration:none;padding:13px 22px;font-size:14px;display:inline-block">' . h($cta[0]) . '</a></p>' : '') . '</td></tr></table></td></tr></table></body></html>';
+}
+function mad($n): string { return number_format((float) $n, 0, ',', ' ') . ' MAD'; }
+function booking_rows(array $b, bool $en): array {
+  $t = $b['transfer'] ?? null;
+  return array(($en ? 'Reference' : 'Référence') => $b['ref'], ($en ? 'Property' : 'Établissement') => $b['estName'] ?? '', ($en ? 'Room' : 'Chambre') => $b['roomName'] ?? '', ($en ? 'Check-in' : 'Arrivée') => $b['checkin'], ($en ? 'Check-out' : 'Départ') => $b['checkout'],
+    ($en ? 'Guests' : 'Voyageurs') => $b['adults'] . ' + ' . $b['children'] . ' · ' . $b['rooms'] . ($en ? ' room(s)' : ' chambre(s)'), ($en ? 'Accommodation' : 'Hébergement') => empty($b['quote']) ? mad($b['lodging']) : '', ($en ? 'Service fee' : 'Frais de service') => empty($b['quote']) ? mad($b['service']) : '', ($en ? 'Tourist tax' : 'Taxe de séjour') => empty($b['quote']) ? mad($b['tax']) : '',
+    ($en ? 'Airport transfer' : 'Transfert aéroport') => $t ? ($t['airport'] . ' · ' . $t['date'] . ' ' . $t['time'] . ' · ' . ($t['price'] === null ? ($en ? 'on request' : 'sur devis') : mad($t['price']))) : '', 'Total' => empty($b['quote']) ? mad($b['total']) : ($en ? 'Rate on request' : 'Tarif sur demande'));
+}
