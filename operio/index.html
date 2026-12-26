@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Operio</title>
+<meta name="claude:search" content="Operio, a shop management and point of sale app for Moroccan small businesses, in French and Arabic. Ring up sales, scan barcodes, track stock, clients and store credit, make quotes, invoices, delivery notes and purchase orders with TVA and ICE, log expenses, close the till and read reports. Electric blue and mint interface with drawn grocery products. Also: caisse, POS, gestion de stock, facturation, ERP.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0000ff">
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 382 378">
+    <path fill="var(--lm,#0000ff)" fill-rule="evenodd" d="M118 0H185L382 194V258Q382 274 371 286L290 366Q278 378 262 378H118Q103 378 92 368L10 287Q0 276 0 262V118Q0 103 10 92L92 11Q103 0 118 0ZM148 88Q135 88 126 97L100 120Q91 130 91 143V236Q91 249 100 258L126 281Q135 289 148 289H236Q249 289 258 281L281 258Q290 249 290 236V143Q290 130 281 120L258 97Q249 88 236 88Z"/>
+    <path fill="#00e6b8" d="M216 0H309Q326 0 338 11L371 44Q382 55 382 71V168Q382 171 379 168L214 4Q212 0 216 0Z"/>
+  </symbol>
+  <symbol id="word" viewBox="427 27 1148 358">
+    <path fill="var(--lw,#000a2b)" fill-rule="evenodd" d="M775 342C775 319 775 300 775 300C776 300 778 302 780 304C817 338 884 323 910 274C928 240 927 192 908 160C881 114 818 102 782 136L775 142L774 123L716 123V384H775ZM594 333C659 319 702 265 702 198C702 95 596 31 504 76C435 110 408 196 444 265C463 302 501 328 545 335C555 337 584 335 594 333ZM1054 322C1081 318 1103 305 1117 287C1123 279 1129 268 1129 266L1077 248C1070 264 1048 274 1030 271C1012 268 994 253 992 236H1135C1139 207 1131 176 1116 156C1081 106 1002 102 959 147C916 192 924 273 974 306C997 321 1027 327 1054 322ZM1498 321C1536 310 1561 285 1571 246C1575 233 1574 205 1571 191C1555 132 1494 101 1434 121C1348 149 1341 276 1423 314C1445 324 1475 327 1498 321ZM1206 320V230C1206 192 1231 173 1263 174H1274V118H1263C1240 118 1223 126 1209 144L1205 149V123H1147V320ZM1352 320V118H1293V320ZM552 270C504 260 479 210 501 165C530 106 616 115 634 178C648 230 604 280 552 270ZM807 265C763 252 764 186 807 175C843 165 872 199 861 236C854 257 829 271 807 265ZM1458 265C1413 252 1415 184 1460 174C1488 168 1514 189 1514 219C1515 251 1487 273 1458 265ZM993 196C993 194 994 191 996 188C1012 158 1059 159 1073 189L1075 196Z"/>
+    <circle cx="1322" cy="65" r="38" fill="#00e6b8"/>
+  </symbol>
+</svg>
+<div id="app">
+  <aside id="side"></aside>
+  <div id="col">
+    <header id="top"></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <nav id="tabs"></nav>
+</div>
+<dialog id="dlg"><div id="dbox"></div></dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="actions.js"></script>
+</body>
+</html>
